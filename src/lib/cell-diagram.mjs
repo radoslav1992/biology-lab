@@ -192,7 +192,7 @@ export function drawCell(kind, { highlight, pointers = false } = {}) {
     parts.push(path(memD, { fill: cytoplasm, stroke: 'none', width: 0 }));
     // central vacuole sits behind everything else; its caption would give the answer away in the quiz
     const vacD = 'M 240 240 C 240 176 302 140 380 140 C 458 140 520 176 520 240 C 520 304 458 340 380 340 C 302 340 240 304 240 240 Z';
-    const vacInner = path(vacD, { fill: C.sky, stroke: 'none', width: 0, opacity: 0.18 }) + path(vacD, { fill: 'none', stroke: C.sky, width: 2 }) + (pointers ? '' : text(380, 254, 'stores water, ions, pigments and waste', { color: C.skyDark, size: 12, weight: 500 }));
+    const vacInner = path(vacD, { fill: C.sky, stroke: 'none', width: 0, opacity: 0.18 }) + path(vacD, { fill: 'none', stroke: C.sky, width: 2 }) + (pointers ? '' : text(380, 254, 'stores water, ions, pigments and waste', { color: C.skyDark, size: 12, weight: 500, cls: 'cell-name' }));
     add('nucleus', 'Nucleus', nucleus(175, 244, 56, 50, hi('nucleus')), [146, 222, C.violet], { at: [150, 226] });
     add('mitochondrion', 'Mitochondrion', mitochondrion(400, 378, 40, 17, 4, hi('mitochondrion')) + mitochondrion(558, 312, 32, 14, 84, hi('mitochondrion')), [458, 372, C.pinkDark], { at: [470, 376], tip: [428, 380] });
     add('chloroplast', 'Chloroplast', chloroplast(334, 84, 44, 20, -6, hi('chloroplast')) + chloroplast(466, 110, 44, 20, 5, hi('chloroplast')) + chloroplast(558, 214, 42, 19, 84, hi('chloroplast')), [322, 122, C.green], { at: [318, 128], tip: [332, 90] });

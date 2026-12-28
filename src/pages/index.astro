@@ -48,7 +48,7 @@ const toolCount = catalog.filter(t => !['Practice', 'Reference'].includes(t.cate
 </section>
 <AdSlot type="rectangle" />
 <section class="tray bleed" aria-labelledby="popular-heading">
-  <div class="tray-intro"><h2 id="popular-heading">All biology calculators, virtual labs and tools</h2><p>Jump straight to the tool your homework or lesson needs. Every one is free and shows its working.</p></div>
+  <div class="tray-intro"><h2 id="popular-heading">All biology calculators, virtual labs and tools</h2><p>Jump straight to the tool your homework or lesson needs. Every one is free and shows its work.</p></div>
   {trayGroups.map(g => <div class="tray-group"><div><h3>{g.title}</h3><p>{g.note}</p></div><ul class="slides">{g.tools.map(href => <li><Slide href={href} name={nameOf(href)}/></li>)}</ul></div>)}
   <div class="tray-group"><div><h3>Paper and practice</h3><p>To print, answer or read</p></div><div class="related">{onPaper.map(t => <a href={t.href}>{nameOf(t.href)}</a>)}<a href="/teachers/">Classroom activities for teachers</a></div></div>
 </section>

@@ -69,7 +69,7 @@ input[type=checkbox] { flex:none; width:20px; height:20px; min-height:0; margin:
 .readout-row+.readout-row { border-top:1px solid var(--edge); }
 .readout-row strong { color:var(--violet); font-size:23px; font-weight:800; white-space:nowrap; }
 .readout-row .red { color:var(--red); }
-.error { margin:12px 0 0; padding:10px 13px; border-left:4px solid var(--red); background:var(--red-wash); color:#7d1030; font-size:17px; line-height:1.4; }
+.error { margin:12px 0 0; padding:10px 13px; background:var(--red-wash); color:#7d1030; font-size:17px; line-height:1.4; }
 .error:empty { display:none; }
 
 /* Results read as one line of measurements, not a row of boxes */
@@ -226,6 +226,10 @@ input[type=checkbox] { flex:none; width:20px; height:20px; min-height:0; margin:
   .tool-actions a { flex:1 1 0; justify-content:center; padding:5px 10px; font-size:16.5px; line-height:1.1; text-wrap:balance; }
   .workbench { grid-template-columns:1fr; }
   .controls { border-left:0; border-top:1px solid var(--edge); }
+  /* The inputs come straight after the results; the written working follows them */
+  .workbench:has(>.canvas-pane>.bench-steps)>.canvas-pane { display:contents; }
+  .workbench:has(>.canvas-pane>.bench-steps)>.controls { order:1; }
+  .bench-steps { order:2; }
   .canvas-top { padding:7px 14px; min-height:44px; }
   .bench-note { display:none; }
   .graph svg { min-height:0; max-height:none; }
