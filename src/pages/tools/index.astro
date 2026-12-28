@@ -1,12 +1,41 @@
 ---
 import AdSlot from '../../components/AdSlot.astro';import {adsEnabled} from '../../lib/ads.mjs';
-import DiagramThumb from '../../components/DiagramThumb.astro';
 import Layout from '../../layouts/Layout.astro';
+import Slide from '../../components/Slide.astro';
+import { isSlide } from '../../lib/tray.mjs';
 import { catalog } from '../../lib/catalog.mjs';
+const slides = catalog.filter(t => isSlide(t.href)), paper = catalog.filter(t => !isSlide(t.href));
+const searchText = t => `${t.title} ${t.description} ${t.category} ${t.keywords || ''}`.toLowerCase();
 const categories = ['All', 'Genetics', 'Molecular', 'Cells', 'Ecology', 'Lab skills', 'Practice', 'Reference'];
 ---
-<Layout title="Biology Calculators & Virtual Labs: All Free Tools" section="Tools" schemaType="CollectionPage" breadcrumbs={[['Tools', '/tools/']]} description="Every free biology calculator and virtual lab in one list: Punnett squares, DNA to mRNA, Hardy-Weinberg, population growth, SA:V ratio and water potential."><div class="intro"><div><div class="eyebrow">The complete toolkit</div><h1>Biology calculators and virtual labs</h1><p>Every free calculator, simulation and study tool in the Biology Lab, from a genetic cross to a growing population. Each one shows the formula, the worked steps and a live diagram. Search by topic or pick a category.</p></div></div><tool-catalog><div class="catalog-controls"><input type="search" aria-label="Search tools" placeholder="Search Punnett, DNA, enzymes, worksheets…" data-search/><div class="pills" aria-label="Tool category">{categories.map((c, i) => <button class:list={['pill', { selected: i === 0 }]} aria-pressed={i === 0} data-category={c}>{c}</button>)}</div></div><p class="catalog-count" data-count aria-live="polite">{catalog.length} tools and collections</p><div class="tool-grid">{catalog.map((t, i) => <><a class="tool-card" data-category={t.category} href={t.href} data-tool data-topic={t.category} data-text={`${t.title} ${t.description} ${t.category} ${t.keywords || ''}`.toLowerCase()}><div class="card-top"><span class="card-kicker">EXPLORE & UNDERSTAND</span><span class="badge">{t.category}</span></div><div class="card-diagram"><DiagramThumb kind={t.href}/></div><h3>{t.title}</h3><p>{t.description}</p><div class="card-meta">{t.meta}</div></a>{i === 2 && adsEnabled.rectangle&& <div class="grid-ad" data-grid-ad><AdSlot type="rectangle" /></div>}{i === 11 && adsEnabled.rectangle&& <div class="grid-ad" data-grid-ad><AdSlot type="rectangle" /></div>}</>)}</div><p class="catalog-empty" data-empty hidden>No matching tools. Try a broader word or choose “All”.</p></tool-catalog></Layout>
+<Layout title="Biology Calculators & Virtual Labs: All Free Tools" section="Tools" schemaType="CollectionPage" breadcrumbs={[['Tools', '/tools/']]} description="Every free biology calculator and virtual lab in one list: Punnett squares, DNA to mRNA, Hardy-Weinberg, population growth, SA:V ratio and water potential.">
+<div class="page-head"><h1>Biology calculators and virtual labs</h1><p>Every free calculator, simulation and study tool in the Biology Lab, from a genetic cross to a growing population. Each one shows the formula, the worked steps and a live diagram. Search by topic or pick a category.</p></div>
+<tool-catalog>
+  <div class="catalog-controls"><input type="search" aria-label="Search tools" placeholder="Search Punnett, DNA, enzymes, worksheets…" data-search/><div class="pills" role="group" aria-label="Tool category">{categories.map((c, i) => <button class:list={['pill', { selected: i === 0 }]} aria-pressed={i === 0} data-category={c}>{c}</button>)}</div></div>
+  <p class="catalog-count" data-count aria-live="polite">{catalog.length} tools and collections</p>
+  <div class="tray bleed" data-block><ul class="slides">{slides.map(t => <li class="tool" data-tool data-topic={t.category} data-text={searchText(t)}><Slide href={t.href} name={t.title}/><p>{t.description}</p></li>)}</ul></div>
+  {adsEnabled.rectangle && <div data-grid-ad><AdSlot type="rectangle" /></div>}
+  <section class="paper-list" data-block><h2>Worksheets, printables, practice and notes</h2><ul>{paper.map(t => <li data-tool data-topic={t.category} data-text={searchText(t)}><a href={t.href}>{t.title}</a><p>{t.description}</p></li>)}</ul></section>
+  <p class="catalog-empty" data-empty hidden>No matching tools. Try a broader word or choose “All”.</p>
+</tool-catalog></Layout>
 <script>
-class ToolCatalog extends HTMLElement{connectedCallback(){let category='All';const input=this.querySelector('[data-search]') as HTMLInputElement;const cards=Array.from(this.querySelectorAll<HTMLElement>('[data-tool]'));const update=()=>{const q=input.value.trim().toLowerCase();let count=0;cards.forEach(c=>{c.hidden=!(c.dataset.text!.includes(q)&&(category==='All'||c.dataset.topic===category));if(!c.hidden)count++});this.querySelector('[data-count]')!.textContent=`${count} ${count===1?'result':'results'}`;this.querySelectorAll<HTMLElement>('[data-grid-ad]').forEach(ad=>ad.hidden=category!=='All'||q!=='');(this.querySelector('[data-empty]') as HTMLElement).hidden=count!==0};input.oninput=update;this.querySelectorAll<HTMLButtonElement>('button[data-category]').forEach(b=>b.onclick=()=>{category=b.dataset.category!;this.querySelectorAll<HTMLButtonElement>('button[data-category]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});update()});}}
+class ToolCatalog extends HTMLElement{connectedCallback(){let category='All';const input=this.querySelector('[data-search]') as HTMLInputElement;const cards=Array.from(this.querySelectorAll<HTMLElement>('[data-tool]'));const update=()=>{const q=input.value.trim().toLowerCase();let count=0;cards.forEach(c=>{c.hidden=!(c.dataset.text!.includes(q)&&(category==='All'||c.dataset.topic===category));if(!c.hidden)count++});this.querySelectorAll<HTMLElement>('[data-block]').forEach(b=>b.hidden=!b.querySelector('[data-tool]:not([hidden])'));this.querySelector('[data-count]')!.textContent=`${count} ${count===1?'result':'results'}`;this.querySelectorAll<HTMLElement>('[data-grid-ad]').forEach(ad=>ad.hidden=category!=='All'||q!=='');(this.querySelector('[data-empty]') as HTMLElement).hidden=count!==0};input.oninput=update;this.querySelectorAll<HTMLButtonElement>('button[data-category]').forEach(b=>b.onclick=()=>{category=b.dataset.category!;this.querySelectorAll<HTMLButtonElement>('button[data-category]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});update()});}}
 customElements.define('tool-catalog',ToolCatalog);
 </script>
+<style>
+.catalog-controls{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:24px}
+.catalog-controls input{flex:1 1 300px;max-width:380px}
+.catalog-count{margin:14px 0 12px;color:var(--muted);font-size:17px}
+.tray{padding-block:28px 32px}
+.slides{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:26px 28px}
+.slides>.tool{padding:0;background:none;box-shadow:none}
+.tool :global(.slide){height:112px;aspect-ratio:auto;width:100%}
+.tool p{margin:12px 2px 0;font-size:17.5px;line-height:1.36}
+.paper-list{margin-top:48px}
+.paper-list ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 64px;margin:16px 0 0;padding:0;list-style:none}
+.paper-list a{color:var(--violet);font-size:23px;font-weight:800;line-height:1.15;text-decoration:none}
+.paper-list a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.paper-list p{margin:4px 0 0}
+.catalog-empty{margin:28px 0}
+@media(max-width:760px){.paper-list ul,.slides{grid-template-columns:1fr}}
+</style>

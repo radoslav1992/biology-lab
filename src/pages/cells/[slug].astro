@@ -3,6 +3,8 @@ import AdSlot from '../../components/AdSlot.astro';
 import CellDiagram from '../../components/CellDiagram.astro';
 import Faq from '../../components/Faq.astro';
 import Layout from '../../layouts/Layout.astro';
+import ToolHead from '../../components/ToolHead.astro';
+import { specimen } from '../../lib/specimens.mjs';
 import { faqs } from '../../lib/faqs.mjs';
 import { lessons } from '../../lib/lessons.mjs';
 import { organelles } from '../../lib/organelles.mjs';
@@ -23,14 +25,38 @@ const lesson = lessons.find(l => l.slug === o.lesson);
 const kind = slug === 'chloroplast' ? 'plant' : 'animal';
 const items = faqs[slug] || [];
 ---
-<Layout title={title} section="Cells" schemaType="Article" description={description} breadcrumbs={[['Cell organelles', '/cells/'], [o.title, `/cells/${slug}/`]]}><div class="breadcrumb"><a href="/cells/">Cell atlas</a> / {o.title}</div><div class="intro"><div><div class="eyebrow">{o.type}</div><h1>{o.title}: structure and function</h1><p>{o.intro}</p></div><span class="intro-note">Found in: {o.foundIn.join(' · ')}</span></div><CellDiagram highlight={slug} kind={kind}/><p class="see-3d"><a class="text-link" href={cell3dHref(slug)}>See the {o.title.toLowerCase()} in 3D ↗</a></p><AdSlot type="rectangle" /><div class="shape-intro-grid"><section class="shape-fact-box"><h2>Know its structure</h2><table class="fact-table"><tbody><tr><td>Found in</td><td>{o.foundIn.join(', ')}</td></tr>{o.properties.map(([key, val]) => <tr><td>{key}</td><td>{val}</td></tr>)}</tbody></table><h3>What it does</h3><ul class="cell-functions">{o.functions.map(([key, val]) => <li><strong>{key}.</strong> {val}</li>)}</ul></section><aside class="shape-fact-box"><h3>In action</h3><p>{o.example}</p><h3>A common misconception</h3><p>{o.pitfall}</p></aside></div><section class="explanation organelle-teamwork"><h2>How the {o.title.toLowerCase()} works with other organelles</h2><p>{o.teamwork}</p></section><div class="related"><a href={`/learn/${o.lesson}/`}>Read the lesson{lesson ? `: ${lesson.title}` : ''} ↗</a><a href={o.tool.href}>{o.tool.label} ↗</a>{o.related.map(key => <a href={`/cells/${key}/`}>Compare with the {organelles[key].title.toLowerCase()} ↗</a>)}<a href="/cells/">All cell organelles and their functions ↗</a><a href="/cells/label-the-cell/">Label the cell diagram quiz ↗</a><a href="/cells/activity/">Cell organelles classroom activity ↗</a><a href="/printable-diagrams/">Print a cell diagram to label ↗</a><a href="/practice/">Practice cell questions ↗</a></div><nav class="related organelle-nav" aria-labelledby="organelle-nav-heading"><h2 id="organelle-nav-heading">More cell organelles</h2>{others.map(([key, other]) => <a href={`/cells/${key}/`}>{other.title}: structure and function ↗</a>)}</nav><AdSlot type="rectangle" /><Faq items={items} title={`${o.title}: common questions`}/></Layout>
+<Layout title={title} section="Cells" schemaType="Article" description={description} breadcrumbs={[['Cell organelles', '/cells/'], [o.title, `/cells/${slug}/`]]}>
+<ToolHead href="/cells/"><div class="breadcrumb"><a href="/cells/">Cell atlas</a> / {o.title}</div><h1>{o.title}: structure and function</h1></ToolHead>
+<CellDiagram highlight={slug} kind={kind}/>
+<div class="organelle-intro"><svg viewBox="0 0 100 100" aria-hidden="true" set:html={specimen(slug)}/><div><p>{o.intro}</p><p><a class="secondary" href={cell3dHref(slug)}>See the {o.title.toLowerCase()} in 3D</a></p></div></div>
+<AdSlot type="rectangle" />
+<div class="organelle-facts">
+  <section><h2>Know its structure</h2><table class="fact-table"><tbody><tr><td>Type</td><td>{o.type}</td></tr><tr><td>Found in</td><td>{o.foundIn.join(', ')}</td></tr>{o.properties.map(([key, val]) => <tr><td>{key}</td><td>{val}</td></tr>)}</tbody></table></section>
+  <section><h2>What it does</h2><ul>{o.functions.map(([key, val]) => <li><strong>{key}.</strong> {val}</li>)}</ul></section>
+  <section><h3>In action</h3><p>{o.example}</p></section>
+  <section><h3>A common misconception</h3><p>{o.pitfall}</p></section>
+</div>
+<section class="explanation"><h2>How the {o.title.toLowerCase()} works with other organelles</h2><p>{o.teamwork}</p></section>
+<div class="related"><a href={`/learn/${o.lesson}/`}>Read the lesson{lesson ? `: ${lesson.title}` : ''}</a><a href={o.tool.href}>{o.tool.label}</a>{o.related.map(key => <a href={`/cells/${key}/`}>Compare with the {organelles[key].title.toLowerCase()}</a>)}<a href="/cells/">All cell organelles and their functions</a><a href="/cells/label-the-cell/">Label the cell diagram quiz</a><a href="/cells/activity/">Cell organelles classroom activity</a><a href="/printable-diagrams/">Print a cell diagram to label</a><a href="/practice/">Practice cell questions</a></div>
+<nav class="organelle-nav" aria-labelledby="organelle-nav-heading"><h2 id="organelle-nav-heading">More cell organelles</h2><div>{others.map(([key, other]) => <a href={`/cells/${key}/`}><svg viewBox="0 0 100 100" aria-hidden="true" set:html={specimen(key)}/>{other.title}: structure and function</a>)}</div></nav>
+<AdSlot type="rectangle" /><Faq items={items} title={`${o.title}: common questions`}/></Layout>
 <style>
-.cell-functions{padding-left:20px;margin:0}
-.cell-functions li{font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:10px}
-.cell-functions strong{color:var(--ink)}
-.intro-note{max-width:260px;white-space:normal;text-align:right;line-height:1.5}
-.see-3d{margin:12px 2px 0;text-align:right}
-.see-3d .text-link{font-weight:600}
-.organelle-nav{margin-top:28px}
-.organelle-nav h2{font-size:20px;margin:0 5px 8px}
+.organelle-intro{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;gap:20px 44px;margin-top:36px}
+.organelle-intro>svg{width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 1px var(--control)}
+.organelle-intro p:first-child{max-width:64ch;font-size:22px;line-height:1.42}
+.organelle-intro p:last-child{margin:0}
+.organelle-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px;margin-top:48px}
+.organelle-facts h2{margin-bottom:10px}
+.organelle-facts h3{margin-bottom:6px}
+.organelle-facts ul{margin:0;padding-left:24px}
+.organelle-facts li{margin-bottom:9px}
+.organelle-facts p{margin:0}
+.organelle-nav{margin-top:52px}
+.organelle-nav div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 32px;margin-top:18px}
+.organelle-nav a{display:flex;align-items:center;gap:14px;color:var(--violet);font-weight:500;line-height:1.2;text-decoration:none}
+.organelle-nav a:hover{text-decoration:underline;text-underline-offset:3px}
+.organelle-nav svg{flex:0 0 72px;width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 1px var(--control)}
+@media(max-width:900px){.organelle-nav div{grid-template-columns:repeat(2,minmax(0,1fr))}.organelle-facts{grid-template-columns:1fr}}
+@media(max-width:600px){.organelle-intro{grid-template-columns:1fr}.organelle-intro>svg{width:130px;height:130px}.organelle-intro p:first-child{font-size:19px}}
+@media(max-width:440px){.organelle-nav div{grid-template-columns:1fr}}
 </style>

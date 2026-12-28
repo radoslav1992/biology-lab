@@ -1,6 +1,6 @@
 # Biology Lab
 
-A complete static Astro website for interactive biology. All calculations run in the browser; there are no API keys, accounts, databases, or paid model calls. It is the biology sibling of [Geometry Lab](https://geometrylab.net) and shares its design system, page patterns, and SEO structure.
+A complete static Astro website for interactive biology. All calculations run in the browser; there are no API keys, accounts, databases, or paid model calls. It is the biology sibling of [Geometry Lab](https://geometrylab.net) and shares its page patterns and SEO structure, with a visual design of its own.
 
 ## Tools
 
@@ -12,13 +12,13 @@ A complete static Astro website for interactive biology. All calculations run in
 - Nine additional explorers: cell size (surface-area-to-volume), enzyme kinetics (Michaelis–Menten with inhibitors), dilutions (C₁V₁ = C₂V₂ and serial dilutions), magnification and scale bars, water potential and osmosis, bacterial growth and doubling time, energy pyramids and the 10% rule, chi-square tests for genetic ratios, and a predator–prey (Lotka–Volterra) simulator.
 - Cell atlas: an interactive animal/plant cell diagram, a 17-structure organelle function chart (animal vs plant, membranes), and eight organelle guides, each with structure, functions, a worked example, a common misconception, related organelles, and FAQs.
 - 3D cell (`/cells/3d/`): an explodable Three.js model of an animal and a plant cell, generated procedurally in the browser (no downloaded models or textures). Drag or use the arrow keys to turn it, slide Explode to pull the organelles apart with labels and leader lines, switch on Cutaway to look inside, and tap a structure (or pick it from the list beside the model) for its atlas facts. Links such as `?cell=plant&focus=nucleus&explode=0.6` restore a view, and every organelle page links to its 3D counterpart. Three.js loads only on this page, through a dynamic import when the viewer nears the screen (or on a Load button with Data Saver on); until then, and wherever WebGL is unavailable, the 2D `CellDiagram` is shown instead. Every fact comes from `organelles.mjs`; structures without an atlas page (nucleolus, centrioles, cytoplasm, cell wall, central vacuole) are documented in `src/lib/cell3d.mjs`.
-- Label the cell quiz (`/cells/label-the-cell/`): the atlas’s animal cell (8 structures) and plant cell (9) drawn with numbered pointers, each a leader line that ends on the structure. Students name each one from a word bank or by typing (alternative names such as “mitochondria” or “plasma membrane” count, and a one- or two-letter spelling slip gets a second try), get the right name and its function straight away, and finish with a score, a fully labeled diagram, and a retry of the ones they missed. A third mode, function match, asks which part of the cell does each of the 17 jobs in the organelle chart. Every answer links to its organelle page, or to the chart row when it has no page. *Print as a worksheet* prints the numbered diagram with answer lines and the word bank (the answer key after *Show answers*), and the page also carries both labeled diagrams as collapsed answer keys that work without JavaScript. The drawing is shared with the atlas (`src/lib/cell-diagram.mjs`), the questions come from `organelles.mjs` (`src/lib/label-quiz.mjs`), and answer checking and scoring live in `src/lib/label-quiz-score.mjs`. It has no classroom activity of its own: like the 3D cell, its teacher strip offers the cell atlas activity.
+- Label the cell quiz (`/cells/label-the-cell/`): the atlas’s animal cell (8 structures) and plant cell (9) drawn with numbered pointers, each a leader line that ends on the structure. Students name each one from a word bank or by typing (alternative names such as “mitochondria” or “plasma membrane” count, and a one- or two-letter spelling slip gets a second try), get the right name and its function straight away, and finish with a score, a fully labeled diagram, and a retry of the ones they missed. A third mode, function match, asks which part of the cell does each of the 17 jobs in the organelle chart. Every answer links to its organelle page, or to the chart row when it has no page. *Print as a worksheet* prints the numbered diagram with answer lines and the word bank (the answer key after *Show answers*), and the page also carries both labeled diagrams as collapsed answer keys that work without JavaScript. The drawing is shared with the atlas (`src/lib/cell-diagram.mjs`), the questions come from `organelles.mjs` (`src/lib/label-quiz.mjs`), and answer checking and scoring live in `src/lib/label-quiz-score.mjs`. It has no classroom activity of its own: like the 3D cell, its heading row offers the cell atlas activity.
 - Sixteen concept notes with a key equation, explanation, worked example, and pitfall, plus three guided learning paths.
 - Practice studio: eight-question rounds drawn from 100 questions across cells, genetics, molecular biology, ecology, and physiology, with explanations, mistake review, focused retries, and device-local best scores.
 - Worksheet builder with 8, 12, or 20 questions and an optional answer key.
 - Printable diagrams: animal and plant cells to label, Punnett square grids, and a pedigree chart, with answer keys, SVG download, and print/PDF.
 - Classroom kit: a teacher hub at `/teachers/` and twelve printable one-page student activities, at `/tools/<slug>/activity/` for explorers, `/<calculator>/activity/` for the five top-level calculators and the codon chart, and `/cells/activity/` for the cell atlas. Each has a goal, grade band, time, steps that use the tool's own presets, a results table, and 5–7 questions. Activity pages are `noindex, follow` and left out of the sitemap: they are blank worksheets that share much of their wording with each other, and the tool page is the one that should rank (`src/lib/indexing.mjs` holds the rule; the layout and the sitemap both read it). Teacher answer keys live at `/teachers/answers/<id>/` (noindex, out of the sitemap, no ads, linked only from the hub). Activity content is in `src/lib/activities.mjs`: answer-key tables are the tools' own readouts, and `tests/activities.test.mjs` checks every number printed in a question or answer against the calculation modules and every preset a step names against the tool. NGSS connections are listed only where an activity clearly fits.
-- Share to Google Classroom links (`src/components/ClassroomShare.astro`) on tools, calculators, the cell atlas, lessons, activities, and the teacher hub, inside a teacher strip (`ClassroomStrip.astro`) that also links the tool's activity. They are plain links to `classroom.google.com/share?url=…` with `?classroom=1` added to the shared URL; canonical tags stay clean.
+- Share to Google Classroom links (`src/components/ClassroomShare.astro`) on tools, calculators, the cell atlas, lessons, activities, and the teacher hub, in the same row as each tool's heading (`ToolHead.astro`), next to the link that prints the tool's activity. They are plain links to `classroom.google.com/share?url=…` with `?classroom=1` added to the shared URL; canonical tags stay clean.
 - Searchable catalog of every tool and collection, and prerendered FAQs (with FAQPage structured data) on the homepage, every calculator, the codon chart, the cell atlas, every organelle page, the 3D cell, the label-the-cell quiz, and the printables page. Tool, organelle, lesson, and flagship pages also emit BreadcrumbList structured data.
 
 ## Development
@@ -97,9 +97,18 @@ No migrations or runtime bindings are required.
 
 ## Design and content
 
-Warm paper surfaces, deep forest-green typography, leaf-green controls, and coral/sun accents: the same studio system as Geometry Lab with a biology palette. A live homepage experiment (the Punnett square) sits beside a compact introduction; tool, organelle, and lesson cards use line-drawn SVG previews. Responsive desktop/mobile layouts, labeled controls, visible focus indicators, reduced-motion support, native disclosure FAQs, and live calculation feedback.
+The design comes from one object: a stained tissue section on a glass slide under a brightfield microscope. White is the glass, and color is always a stain with a meaning:
 
-Google Fonts supplies DM Sans and Manrope; system fonts are fallbacks. Calculator inputs, including typed DNA sequences, stay on-device. The About page explains model assumptions, rounding, local storage, and external font requests, and notes that nothing on the site is medical advice.
+- Violet (hematoxylin, `#34206B`): the nucleus and DNA; also headings and main buttons.
+- Pink (eosin, `#E0568F`): cytoplasm and protein.
+- Green (fast green, `#0B7F78`): plant-only structures and energy.
+- Red (safranin, `#C21F3A`): recessive alleles, stop codons, errors, and the ring around a highlighted structure.
+
+The home page opens on a dicot stem in cross-section, computed cell by cell by `scripts/stem-section.mjs` (`npm run stem-section` writes the WebP files in `public/img/`). Tools are chosen from a tray of microscope slides (`Slide.astro`); each slide carries that tool's own stained specimen, drawn by `src/lib/specimens.mjs`. The slide shape is used for choosing a tool and nothing else.
+
+On every tool page the heading, the printable activity and Share to Google Classroom sit in one row, and the tool follows at once; the introduction is below the tool (`ToolAbout.astro`). Under 560 px wide the explorer drawings switch to a phone arrangement, so their labels stay readable: each tool module draws both, for the boxes in `view` and `narrowView`.
+
+Type is Alegreya Sans (SIL Open Font License), served from `public/fonts/`; no font is loaded from another site. Calculator inputs, including typed DNA sequences, stay on-device. The About page explains model assumptions, rounding, and local storage, and notes that nothing on the site is medical advice.
 
 ## Source structure
 
@@ -114,8 +123,10 @@ Google Fonts supplies DM Sans and Manrope; system fonts are fallbacks. Calculato
 - `src/lib/format.mjs`, `svg.mjs`: shared formatting, validation, palette, and SVG chart helpers.
 - `src/components`: Astro markup and progressively enhanced custom elements.
 - `src/pages`: prerendered routes.
-- `src/styles/global.css`: shared layout primitives and A4 print styles.
-- `src/styles/studio.css`: the shared visual theme, responsive layouts, and practice states.
+- `src/lib/tray.mjs`, `specimens.mjs`: the order of the slide tray and the drawing on each slide.
+- `src/styles/base.css`: fonts, color tokens, type scale, header, footer, and page-level layout.
+- `src/styles/lab.css`: the workbench shared by every tool, slides, lists, tables, and practice states.
+- `src/styles/print.css`: worksheets, activities, and printables on A4 or Letter.
 - `tests/*.test.mjs`: calculation and content regression tests.
 
 For printables, use A4 or Letter paper at 100% scale, disable browser headers/footers, and verify the 20 mm reference line.

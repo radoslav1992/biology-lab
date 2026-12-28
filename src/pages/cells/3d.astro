@@ -1,7 +1,8 @@
 ---
 import AdSlot from '../../components/AdSlot.astro';
 import Cell3D from '../../components/Cell3D.astro';
-import ClassroomStrip from '../../components/ClassroomStrip.astro';
+import ToolAbout from '../../components/ToolAbout.astro';
+import ToolHead from '../../components/ToolHead.astro';
 import Faq from '../../components/Faq.astro';
 import Layout from '../../layouts/Layout.astro';
 import { faqs } from '../../lib/faqs.mjs';
@@ -12,11 +13,10 @@ const description = 'Turn a 3D animal and plant cell, pull it apart to watch eac
 const prop = (slug, key) => organelles[slug].properties.find(p => p[0] === key)[1];
 ---
 <Layout title={title} section="Cells" description={description} breadcrumbs={[['Cell organelles', '/cells/'], ['3D cell', '/cells/3d/']]}>
-<div class="breadcrumb"><a href="/cells/">Cell atlas</a> / 3D cell</div>
-<div class="intro"><div><div class="eyebrow">The cell atlas in 3D</div><h1>3D animal and plant cell</h1><p>An interactive cell model you can turn in your hands. Pull it apart and every organelle floats out with its name, open a window through the membrane to look inside, and tap any part to learn what it does. Switch to the plant cell to watch the wall, the central vacuole, and the chloroplasts appear.</p></div></div>
+<ToolHead href="/cells/"><div class="breadcrumb"><a href="/cells/">Cell atlas</a> / 3D cell</div><h1>3D animal and plant cell</h1></ToolHead>
 <Cell3D/>
-<ClassroomStrip href="/cells/"/>
-<section class="explanation c3d-how"><h2>How to use the 3D cell</h2><ol>
+<ToolAbout href="/cells/"><p>An interactive cell model you can turn in your hands. Pull it apart and every organelle floats out with its name, open a window through the membrane to look inside, and tap any part to learn what it does. Switch to the plant cell to watch the wall, the central vacuole, and the chloroplasts appear.</p></ToolAbout>
+<section class="explanation"><h2>How to use the 3D cell</h2><ol>
   <li><strong>Turn it.</strong> Drag the cell, or click it and use the arrow keys. Pinch or scroll to zoom once you have clicked the model; on a phone, swipe sideways to turn and up or down to keep scrolling the page.</li>
   <li><strong>Pull it apart.</strong> Slide <em>Explode</em> to the right. The membrane opens like a shell, each kind of organelle drifts out in its own direction, and a dashed line shows where it came from.</li>
   <li><strong>Look inside.</strong> <em>Cutaway</em> removes the slice of membrane (and cell wall) facing you and opens the nucleus, so you can see the nucleolus without pulling anything apart.</li>
@@ -41,10 +41,6 @@ const prop = (slug, key) => organelles[slug].properties.find(p => p[0] === key)[
   <li><strong>Some parts are left out.</strong> The cytoskeleton, peroxisomes, and most transport vesicles are missing, and the cytoplasm is far more crowded than the open space in the model.</li>
   <li><strong>No one can open a cell like this.</strong> The cutaway and the explode slider are imaginary. Biologists see inside cells by cutting very thin slices and photographing them with an electron microscope, which is how the ER was first seen in 1945 and ribosomes in 1955.</li>
 </ul></section>
-<div class="related"><a href="/cells/">See the labeled 2D cell diagram ↗</a><a href="/cells/label-the-cell/">Label the cell diagram quiz ↗</a><a href="/printable-diagrams/">Print a cell to label ↗</a><a href="/tools/cell-size/">Why cells stay small: surface area to volume ↗</a><a href="/learn/cell-theory/">Read the lesson: cell theory ↗</a><a href="/practice/">Practice cell questions ↗</a></div>
+<div class="related"><a href="/cells/">See the labeled 2D cell diagram</a><a href="/cells/label-the-cell/">Label the cell diagram quiz</a><a href="/printable-diagrams/">Print a cell to label</a><a href="/tools/cell-size/">Why cells stay small: surface area to volume</a><a href="/learn/cell-theory/">Read the lesson: cell theory</a><a href="/practice/">Practice cell questions</a></div>
 <Faq items={faqs['cells-3d']} title="3D cell model: common questions"/>
 </Layout>
-<style>
-.c3d-how ol{padding-left:22px}
-.c3d-how li,.explanation li{margin-bottom:8px}
-</style>

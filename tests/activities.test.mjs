@@ -99,9 +99,9 @@ test('answer-key tables show the values the tools display for those settings', (
   const row = (id, label) => findActivity(id).table.rows.find(r => r[0] === label)[1];
   assert.deepEqual(row('cell-size', 'Cube, s = 1 µm'), ['6 µm²', '1 µm³', '6 per µm']);
   assert.deepEqual(row('punnett-square', 'Aa × Aa'), ['1 : 2 : 1', '3 : 1', '25%']);
-  assert.deepEqual(row('hardy-weinberg', 'Counts 30 · 60 · 10'), ['0.6', '0.4', '0.48 (48%)', '6.25']);
+  assert.deepEqual(row('hardy-weinberg', 'Counts 30 / 60 / 10'), ['0.6', '0.4', '0.48 (48%)', '6.25']);
   assert.deepEqual(row('water-potential', 'Turgid plant cell (0.3 M, Ψp = +0.5 MPa)'), ['−0.743 MPa', '+0.5 MPa', '−0.243 MPa']);
-  assert.deepEqual(row('bacterial-growth', 'E. coli · 20 min'), ['12', '4.1 × 10^6', '3.32 h']);
+  assert.deepEqual(row('bacterial-growth', 'E. coli, 20 min'), ['12', '4.1 × 10^6', '3.32 h']);
   assert.deepEqual(row('chi-square-test', 'Mendel: 705 purple : 224 white').slice(0, 3), ['0.391', '1', '3.841']);
   assert.deepEqual(row('dna-to-protein', 'Start–stop demo'), ['39 nt', '7', 'UGA at codon 8']);
 });
