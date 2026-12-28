@@ -102,7 +102,7 @@ export function diagram(m, narrow = false) {
   const yMin = Math.floor(logN0);
   const span = Math.max(1, Math.ceil(logEnd - yMin - 1e-9));
   const step = Math.ceil(span / 8), yTicks = Math.ceil(span / step), yMax = yMin + yTicks * step;
-  const box = narrow ? { left: 62, top: 46, width: 318, height: 300 } : { left: 90, top: 46, width: 590, height: 376 };
+  const box = narrow ? { left: 62, top: 46, width: 306, height: 300 } : { left: 90, top: 46, width: 590, height: 376 };
   const c = chart({ box, x: [0, xMax], y: [yMin, yMax], xTicks: narrow ? 4 : 6, yTicks, xLabel: 'Time (minutes)', yLabel: 'Number of cells (log scale)', xFormat: v => fmt(v, xMax < 12 ? 1 : 0), yFormat: v => `10${sup(Math.round(v))}` });
   let out = c.grid;
   const logAt = t => logN0 + (t / m.g) * Math.log10(2);

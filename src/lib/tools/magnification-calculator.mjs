@@ -143,8 +143,8 @@ export function diagram(m, narrow = false) {
     out += panel(440, 158, 'Total magnification', `${num(m.total)}×`);
     out += panel(440, 224, 'Field diameter', `${num(m.fovUm)} µm`);
     out += panel(440, 290, 'Cells across (50 µm)', `≈ ${fmt(m.cells, 1)}`);
-    out += text(565, 380, 'Higher power → smaller, brighter-looking', { size: 12 });
-    out += text(565, 398, 'detail but a narrower field of view', { size: 12 });
+    out += text(565, 380, 'Higher power shows finer detail, but the', { size: 12 });
+    out += text(565, 398, 'view is narrower and usually dimmer', { size: 12 });
     return out;
   }
   const cx = narrow ? 196 : 230, cy = narrow ? 200 : 240, W = 320;
