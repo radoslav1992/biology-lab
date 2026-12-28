@@ -9,7 +9,7 @@ const modes = [['p', 'From allele frequency p'], ['q2', 'From recessive phenotyp
   <div class="tabs" role="group" aria-label="What you know about the population">{modes.map(([id, label]) => <button data-mode={id} class:list={['tab', { active: id === 'p' }]} aria-pressed={id === 'p'}>{label}</button>)}</div>
   <div class="canvas-pane">
     <div class="graph"><svg viewBox="0 0 720 410" style="--narrow:400/404" role="img" aria-label="Bar chart of Hardy-Weinberg genotype frequencies: p squared for AA, 2pq for Aa, and q squared for aa, with a strip showing the allele frequencies p and q"><g data-drawing></g></svg></div>
-    <div class="graph-caption"><div class="legend"><span>Expected under Hardy-Weinberg</span><span class="orange" data-observed-legend hidden>Observed in the sample</span></div><span data-summary>p = 0.7, q = 0.3</span></div>
+    <div class="graph-caption"><div class="legend"><span>Expected under Hardy-Weinberg</span><span class="open" data-observed-legend hidden>Observed in the sample</span></div><span data-summary>p = 0.7, q = 0.3</span></div>
     <div class="result-grid" data-metrics aria-live="polite"></div>
   </div>
   <div class="controls">

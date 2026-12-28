@@ -29,6 +29,7 @@
 *,*::before,*::after { box-sizing:border-box; }
 html { -webkit-text-size-adjust:100%; scroll-padding-top:16px; }
 body { margin:0; background:var(--glass); color:var(--text); font:400 19px/1.5 var(--sans); font-variant-numeric:lining-nums; font-synthesis:none; overflow-x:clip; }
+li::marker { font-variant-numeric:lining-nums; }
 [hidden] { display:none!important; }
 
 h1,h2,h3 { color:var(--violet); font-weight:800; line-height:1.08; margin:0; text-wrap:balance; }
@@ -73,7 +74,7 @@ noscript { display:block; padding:14px 18px; margin:16px 0; background:var(--pin
 .nav-toggle { display:none; }
 
 /* Page frame */
-main { max-width:var(--page); margin:auto; padding:0 var(--gutter) 80px; }
+main { max-width:var(--page); min-height:calc(100vh - 400px); margin:auto; padding:0 var(--gutter) 80px; }
 main:focus { outline:none; }
 .bleed { margin-inline:calc(50% - 50vw); padding-inline:calc(50vw - 50%); }
 .page-head { max-width:820px; padding:40px 0 8px; }

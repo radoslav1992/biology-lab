@@ -500,18 +500,18 @@ function buildChloroplasts(part, transforms, { dir, dist, spread }) {
   stacks.forEach(([x, z], i) => {
     const r = Math.hypot(x, z), room = (H - 0.16) * Math.sqrt(Math.max(0, 1 - (r / (R - 0.12)) ** 2));
     const n = Math.max(2, Math.min(6, Math.floor((room * 2) / 0.12)));
-    for (let k = 0; k < n; k++) grana.push(paint(disc.clone().translate(x, (k - (n - 1) / 2) * 0.12, z), PALETTE.grana));
+    for (let k = 0; k < n; k++) grana.push(disc.clone().translate(x, (k - (n - 1) / 2) * 0.12, z));
     if (i > 0) {
       // stroma lamellae: thin membranes linking each stack to the central one
       const len = r, lam = new THREE.BoxGeometry(len, 0.025, 0.1).translate(len / 2, 0, 0);
       lam.rotateY(-Math.atan2(z, x));
-      grana.push(paint(lam, '#2b9489'));
+      grana.push(lam);
     }
   });
   const set = new InstancedSet(transforms);
   const outerM = solid(PALETTE.chloroOuter, { roughness: 0.45, side: THREE.DoubleSide });
   const innerM = solid(PALETTE.chloroInner, { roughness: 0.6, side: THREE.DoubleSide });
-  const granaM = solid('#ffffff', { vertexColors: true, roughness: 0.55 });
+  const granaM = solid(PALETTE.grana, { roughness: 0.55 });
   part.materials.push(outerM, innerM, granaM);
   part.group.add(set.mesh(outerG, outerM), set.mesh(innerG, innerM), set.mesh(merge(grana), granaM));
   part.sets.push(set);

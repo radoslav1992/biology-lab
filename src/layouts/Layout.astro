@@ -16,6 +16,8 @@ const activeSection = toolSections.includes(section) ? 'Tools' : section;
 const url = new URL(Astro.url.pathname, Astro.site);
 const sisterApps = learningApps.filter(app => app.id !== currentApp && app.url);
 const isHome = Astro.url.pathname === '/';
+// 'Explore' is the default section, so only the home page itself may claim the Home link.
+const current = id => activeSection === id && (id !== 'Explore' || isHome);
 // Append the brand only while the tag stays within typical search-snippet width and the title does not already name it.
 const pageTitle = title.includes(site.name) || title.length + site.name.length + 3 > 60 ? title : `${title} | ${site.name}`;
 const ogImage = new URL('/og-image.png', Astro.site).href;
@@ -64,7 +66,7 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: si
   <header class="site-header"><div class="site-header-inner">
     <a href="/" class="brand" aria-label={`${site.name} home`}><img src="/favicon.svg" width="38" height="38" alt=""/>{site.name}</a>
     <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>Menu</button>
-    <nav id="site-nav" class="site-nav" aria-label="Main navigation">{nav.map(([label, href, id]) => <a href={href} class:list={{ active: activeSection === id }} aria-current={activeSection === id ? 'page' : undefined}>{label}</a>)}</nav>
+    <nav id="site-nav" class="site-nav" aria-label="Main navigation">{nav.map(([label, href, id]) => <a href={href} class:list={{ active: current(id) }} aria-current={current(id) ? 'page' : undefined}>{label}</a>)}</nav>
   </div></header>
   <script is:inline>{`(() => { const b = document.querySelector('[data-nav-toggle]'), n = document.getElementById('site-nav'); b.addEventListener('click', () => { const open = n.classList.toggle('open'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Close' : 'Menu'; }); })();`}</script>
   <main id="main" tabindex="-1"><slot/></main>
@@ -75,5 +77,10 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: si
     <nav class="footer-apps" aria-label="More free learning apps"><strong>More free learning apps</strong><ul>{sisterApps.map(app => <li><a href={app.url + '/'}>{app.name}</a></li>)}</ul></nav>
   </div></footer>
   <ConsentBanner ads={anyAds}/>
+  <script>
+    // Tables and drawings that scroll sideways on a small screen can be scrolled with the arrow keys once they take focus.
+    const watcher = new ResizeObserver(entries => entries.forEach(({ target }) => { if (target.scrollWidth > target.clientWidth + 1 || target.scrollHeight > target.clientHeight + 1) target.setAttribute('tabindex', '0'); else target.removeAttribute('tabindex'); }));
+    document.querySelectorAll('.fact-table-wrap,.record-wrap,.worksheet-paper,.dna-strands,.lq-stage').forEach(el => watcher.observe(el));
+  </script>
 </body>
 </html>

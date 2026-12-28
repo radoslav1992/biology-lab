@@ -103,10 +103,10 @@ class LabelQuiz extends HTMLElement {
         const result = r.results[i];
         const state = result ?? 'open';
         const mark = result === 'correct' ? '✓' : result === 'wrong' ? '✗' : '';
-        const spoken = result === 'correct' ? `${item.name}, correct` : result === 'wrong' ? `${item.name}, you answered ${r.chosen[i] || 'something else'}` : result === 'shown' ? `${item.name}, answer shown` : 'not answered yet';
+        const spoken = result === 'correct' ? 'correct' : result === 'wrong' ? `you answered ${r.chosen[i] || 'something else'}` : 'answer shown';
         const job = isLabel() ? '' : `<span class="lq-job">${escapeHtml(item.job.replace(/\.$/, ''))}</span>`;
-        const slot = result ? `<span class="lq-answer">${mark ? `<span class="lq-mark" aria-hidden="true">${mark}</span> ` : ''}${escapeHtml(item.name)}</span>` : '<span class="lq-blank">not answered yet</span>';
-        return `<li data-state="${state}"><button type="button" class="lq-row" data-goto="${i}" aria-label="Number ${item.n}: ${escapeHtml(spoken)}"${i === r.current && !done ? ' aria-current="true"' : ''}><span class="lq-num">${item.n}</span><span class="lq-slot">${job}${slot}</span></button>${result ? `<a class="text-link lq-page" href="${item.href}" aria-label="${escapeHtml(item.linkLabel)}">${item.href.includes('#') ? 'Chart' : 'Page'}</a>` : ''}</li>`;
+        const slot = result ? `<span class="lq-answer">${mark ? `<span class="lq-mark" aria-hidden="true">${mark}</span> ` : ''}${escapeHtml(item.name)}<span class="visually-hidden">, ${escapeHtml(spoken)}</span></span>` : '<span class="lq-blank">not answered yet</span>';
+        return `<li data-state="${state}"><button type="button" class="lq-row" data-goto="${i}"${i === r.current && !done ? ' aria-current="true"' : ''}><span class="lq-num">${item.n}</span><span class="lq-slot">${job}${slot}</span></button>${result ? `<a class="text-link lq-page" href="${item.href}" aria-label="${escapeHtml(item.linkLabel)}">${item.href.includes('#') ? 'Chart' : 'Page'}</a>` : ''}</li>`;
       }).join('');
       el<HTMLElement>('[data-print-bank]').innerHTML = `<strong>Word bank:</strong> ${data.modes[mode].bank.map(escapeHtml).join(', ')}`;
     };

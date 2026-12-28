@@ -80,7 +80,7 @@ class PunnettLab extends HTMLElement {
       const recessiveLabel = mode === 'blood' ? 'Chance of type O' : r.loci === 1 ? 'Chance of recessive phenotype' : 'Chance of all-recessive phenotype';
       const recessive = mode === 'blood' ? r.typeOFraction : r.recessiveFraction;
       if (metrics) metrics.innerHTML = [['Genotype ratio', r.genotypeRatio], ['Phenotype ratio', r.phenotypeRatio], [recessiveLabel, pct(recessive, 2)], ['Boxes in the square', String(r.boxes)], ['Distinct genotypes', String(r.genotypes.length)], ['Distinct phenotypes', String(r.phenotypes.length)]].map(([label, val]) => `<div class="result-tile"><span>${label}</span><strong>${val}</strong></div>`).join('');
-      if (results) results.innerHTML = `<div class="readout-row"><span>Genotype ratio</span><strong>${r.genotypeRatio}</strong></div><div class="readout-row"><span>Phenotype ratio</span><strong>${r.phenotypeRatio}</strong></div><div class="readout-row"><span>Recessive chance</span><strong class="orange">${pct(r.recessiveFraction, 2)}</strong></div>`;
+      if (results) results.innerHTML = `<div class="readout-row"><span>Genotype ratio</span><strong>${r.genotypeRatio}</strong></div><div class="readout-row"><span>Phenotype ratio</span><strong>${r.phenotypeRatio}</strong></div><div class="readout-row"><span>Recessive chance</span><strong class="red">${pct(r.recessiveFraction, 2)}</strong></div>`;
       if (steps) {
         const counted = r.genotypes.map((g: any) => `${g.genotype} × ${g.count}`).join(', ');
         const grouped = r.phenotypes.map((p: any) => `${escapeHtml(p.phenotype)} (${list(p.genotypes)}) = ${p.count}/${r.boxes} = ${pct(p.fraction, 2)}`).join('; ');

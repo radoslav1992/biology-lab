@@ -1,4 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 ---
-<Layout title="Page not found" noindex ads={false}><article class="article"><h1>This specimen isn’t in our collection.</h1><p>The page may have moved, or the address may contain a typo.</p><a href="/" class="primary-link">Back to the lab</a></article></Layout>
+<Layout title="Page not found" noindex ads={false}><div class="missing"><article class="article"><h1>This specimen isn’t in our collection.</h1><p>The page may have moved, or the address may contain a typo.</p><a href="/" class="primary-link">Back to the lab</a></article><img src="/img/stem-section-900.webp" width="900" height="800" alt="" decoding="async"/></div></Layout>
+<style>
+.missing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.missing img{display:block;width:calc(100% + (100vw - min(100vw,var(--page)))/2 + var(--gutter));height:min(480px,58vh);object-fit:cover;object-position:left center}
+@media(max-width:760px){.missing{grid-template-columns:1fr}.missing img{height:260px}}
+</style>

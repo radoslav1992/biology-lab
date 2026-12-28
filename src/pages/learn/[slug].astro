@@ -59,6 +59,7 @@ const cellPages = Object.entries(organelles).filter(([slug, o]) => o.lesson === 
 .key-terms dd{margin:0}
 .lesson-side{display:grid;align-content:start;justify-items:start;gap:18px}
 .lesson-tool{width:100%}
+.lesson-side>:global(.tool-about){grid-template-columns:minmax(0,340px);width:100%;margin-top:14px}
 .lesson-tool .slides{grid-template-columns:minmax(0,340px)}
 .lesson-tool p{margin:14px 0 12px}
 @media(min-width:1000px){

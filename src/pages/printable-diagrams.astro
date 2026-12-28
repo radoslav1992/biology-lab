@@ -76,7 +76,7 @@ body:has(printable-lab) .faq-section{display:none!important}
 import { escapeHtml } from '../lib/format.mjs';
 import { text, line, rect, circle, ellipse, path, group } from '../lib/svg.mjs';
 // Every sheet is drawn in millimetres inside a 190 × 250 (A4) or 190 × 240 (Letter) viewBox, so a 100% print is true to scale.
-const INK = '#1f1f1f', MUTED = '#595560', LEAFDARK = '#0b6b65', CORAL = '#b02a5f', SKY = '#5b3fa3', PLUM = '#7a3b8f', RULE = '#9a94a5';
+const INK = '#1f1f1f', MUTED = '#595560', LEAFDARK = '#0b6b65', ANSWER = '#34206b', CORAL = '#b02a5f', SKY = '#5b3fa3', RULE = '#9a94a5';
 const PAPERS: Record<string, { w: number; h: number; badge: string }> = { a4: { w: 190, h: 250, badge: 'A4 portrait' }, letter: { w: 190, h: 240, badge: 'Letter portrait' } };
 const PRINTABLES: Record<string, { name: string; caption: string }> = {
   'animal-cell': { name: 'Animal cell to label', caption: '12 numbered structures, answer table below' },
@@ -104,7 +104,7 @@ function blob(cx, cy, rx, ry, s, n = 40) {
 // --- organelle drawings -------------------------------------------------------
 function mitochondrion(x, y, rx, ry, rot) {
   const irx = rx - 1.3, iry = ry - 1.1, n = Math.max(3, Math.floor(rx / 1.4));
-  let s = ellipse(0, 0, rx, ry, { fill: '#fde7d9', stroke: CORAL, width: 0.4 }) + ellipse(0, 0, f(irx), f(iry), { fill: 'none', stroke: CORAL, width: 0.28 });
+  let s = ellipse(0, 0, rx, ry, { fill: '#fbd3e3', stroke: CORAL, width: 0.4 }) + ellipse(0, 0, f(irx), f(iry), { fill: 'none', stroke: CORAL, width: 0.28 });
   for (let i = 0; i < n; i++) {
     const cx = -irx + 1.2 + i * ((2 * irx - 2.4) / (n - 1)), edge = iry * Math.sqrt(Math.max(0, 1 - (cx / irx) ** 2));
     s += i % 2 ? line(f(cx), f(edge), f(cx), f(-edge * 0.15), { color: CORAL, width: 0.3 }) : line(f(cx), f(-edge), f(cx), f(edge * 0.15), { color: CORAL, width: 0.3 });
@@ -112,14 +112,14 @@ function mitochondrion(x, y, rx, ry, rot) {
   return group(s, { transform: `translate(${f(x)} ${f(y)}) rotate(${rot})` });
 }
 function chloroplast(x, y, rx, ry, rot) {
-  let s = ellipse(0, 0, rx, ry, { fill: '#dff0e2', stroke: LEAFDARK, width: 0.4 }) + ellipse(0, 0, f(rx - 1.2), f(ry - 1), { fill: 'none', stroke: LEAFDARK, width: 0.25 });
-  [-rx * 0.5, 0, rx * 0.5].forEach((gx, i) => { const gy = i === 1 ? 0.6 : -0.6; for (let k = 0; k < 4; k++) s += line(f(gx - 1.3), f(gy - 1.05 + k * 0.7), f(gx + 1.3), f(gy - 1.05 + k * 0.7), { color: LEAFDARK, width: 0.35 }); });
+  let s = ellipse(0, 0, rx, ry, { fill: '#dcefed', stroke: LEAFDARK, width: 0.4 }) + ellipse(0, 0, f(rx - 1.2), f(ry - 1), { fill: 'none', stroke: LEAFDARK, width: 0.25 });
+  [-rx * 0.5, 0, rx * 0.5].forEach((gx, i) => { const gy = i === 1 ? 0.6 : -0.6; for (let k = 0; k < 4; k++) s += line(f(gx - 1.3), f(gy - 1.05 + k * 0.7), f(gx + 1.3), f(gy - 1.05 + k * 0.7), { color: ANSWER, width: 0.35 }); });
   return group(s, { transform: `translate(${f(x)} ${f(y)}) rotate(${rot})` });
 }
 function nucleus(x, y, r, nl, chromatin) {
-  let s = circle(f(x), f(y), r, { fill: '#e6f2e8', stroke: INK, width: 0.45 }) + circle(f(x), f(y), f(r - 1.1), { fill: 'none', stroke: INK, width: 0.3 });
-  for (const [dx, dy] of chromatin) s += path(`M ${f(x + dx - 1.6)} ${f(y + dy)} q 0.8 -1.1 1.6 0 t 1.6 0`, { stroke: LEAFDARK, width: 0.35 });
-  return s + circle(f(x + nl[0]), f(y + nl[1]), nl[2], { fill: '#8fcfa5', stroke: LEAFDARK, width: 0.35 });
+  let s = circle(f(x), f(y), r, { fill: '#e3dbf3', stroke: INK, width: 0.45 }) + circle(f(x), f(y), f(r - 1.1), { fill: 'none', stroke: INK, width: 0.3 });
+  for (const [dx, dy] of chromatin) s += path(`M ${f(x + dx - 1.6)} ${f(y + dy)} q 0.8 -1.1 1.6 0 t 1.6 0`, { stroke: SKY, width: 0.35 });
+  return s + circle(f(x + nl[0]), f(y + nl[1]), nl[2], { fill: '#8f7cc4', stroke: SKY, width: 0.35 });
 }
 function erArcs(nx, ny, radii, a0, a1, rough) {
   let s = '';
@@ -133,11 +133,11 @@ function erArcs(nx, ny, radii, a0, a1, rough) {
 }
 function golgi(x, y) {
   let s = '';
-  [13, 12, 11, 9.5].forEach((w, i) => { const yy = y - 3 + i * 1.9; s += path(`M ${f(x - w / 2)} ${f(yy)} Q ${f(x)} ${f(yy - 1.6)} ${f(x + w / 2)} ${f(yy)}`, { stroke: PLUM, width: 0.55 }); });
-  [[8, -4.5], [8.5, -1], [-8.2, 1.5], [7, 3.5]].forEach(([dx, dy]) => { s += circle(f(x + dx), f(y + dy), 0.8, { fill: '#f1e6f5', stroke: PLUM, width: 0.3 }); });
+  [13, 12, 11, 9.5].forEach((w, i) => { const yy = y - 3 + i * 1.9; s += path(`M ${f(x - w / 2)} ${f(yy)} Q ${f(x)} ${f(yy - 1.6)} ${f(x + w / 2)} ${f(yy)}`, { stroke: CORAL, width: 0.55 }); });
+  [[8, -4.5], [8.5, -1], [-8.2, 1.5], [7, 3.5]].forEach(([dx, dy]) => { s += circle(f(x + dx), f(y + dy), 0.8, { fill: '#fbe1ee', stroke: CORAL, width: 0.3 }); });
   return s;
 }
-function lysosome(x, y, r) { return circle(f(x), f(y), r, { fill: '#fff3d6', stroke: CORAL, width: 0.4 }) + [[-0.9, -0.6], [0.7, -0.9], [0.2, 0.8], [-0.8, 0.9]].map(([dx, dy]) => dot(x + dx, y + dy, 0.35, CORAL)).join(''); }
+function lysosome(x, y, r) { return circle(f(x), f(y), r, { fill: '#fde0cf', stroke: CORAL, width: 0.4 }) + [[-0.9, -0.6], [0.7, -0.9], [0.2, 0.8], [-0.8, 0.9]].map(([dx, dy]) => dot(x + dx, y + dy, 0.35, CORAL)).join(''); }
 function centrioles(x, y) {
   let s = rect(f(x), f(y), 6.5, 2.2, { fill: '#fff', stroke: INK, width: 0.35, rx: 0.5 });
   for (let i = 1; i <= 3; i++) s += line(f(x + i * 1.6), f(y + 0.3), f(x + i * 1.6), f(y + 1.9), { color: INK, width: 0.25 });
@@ -167,7 +167,7 @@ const ROLES: Record<string, [string, string]> = {
 };
 function animalCell(cy) {
   const cx = 95, N = [83, cy - 5];
-  let s = path(blob(cx, cy, 50, 52, 0.7), { fill: '#fffdf7', stroke: CORAL, width: 0.6 });
+  let s = path(blob(cx, cy, 50, 52, 0.7), { fill: '#fdf4f9', stroke: CORAL, width: 0.6 });
   s += erArcs(N[0], N[1], [17, 20, 23], -55, 25, true) + erArcs(N[0], N[1], [17, 20.5, 24], 40, 105, false);
   s += nucleus(N[0], N[1], 14, [4.5, 6.5, 3.8], [[3, -8], [-8, 2], [6, -1]]);
   s += mitochondrion(108, cy - 28, 8, 4, -15) + mitochondrion(81, cy + 32, 7, 3.5, -12);
@@ -191,8 +191,8 @@ function animalCell(cy) {
 }
 function plantCell(cy) {
   const N = [70, cy - 14];
-  let s = rect(45, f(cy - 52), 100, 104, { fill: '#efe6cf', stroke: INK, width: 0.5, rx: 7 }) + rect(48, f(cy - 49), 94, 98, { fill: '#fffdf7', stroke: INK, width: 0.4, rx: 5 }) + rect(49.4, f(cy - 47.6), 91.2, 95.2, { fill: 'none', stroke: CORAL, width: 0.5, rx: 4.5 });
-  s += path(blob(108, cy + 4, 27, 26, 1.3, 36), { fill: '#eef5fb', stroke: SKY, width: 0.45 });
+  let s = rect(45, f(cy - 52), 100, 104, { fill: '#dcefed', stroke: LEAFDARK, width: 0.5, rx: 7 }) + rect(48, f(cy - 49), 94, 98, { fill: '#fdf4f9', stroke: LEAFDARK, width: 0.4, rx: 5 }) + rect(49.4, f(cy - 47.6), 91.2, 95.2, { fill: 'none', stroke: CORAL, width: 0.5, rx: 4.5 });
+  s += path(blob(108, cy + 4, 27, 26, 1.3, 36), { fill: '#e6eefb', stroke: SKY, width: 0.45 });
   s += erArcs(N[0], N[1], [14.5, 17, 19.5], 210, 290, true);
   s += nucleus(N[0], N[1], 12, [3.5, 4, 3.2], [[-3, -7], [4, -5], [-6, 3]]);
   s += chloroplast(100, cy - 36, 9, 4.5, -10) + chloroplast(68, cy + 34, 9, 4.5, 20) + chloroplast(98, cy + 40, 9, 4, -8);
@@ -223,7 +223,7 @@ function labels(items: Item[], key: boolean, cy: number) {
     s += circle(lx, f(y), 3, { fill: '#fff', stroke: INK, width: 0.35 }) + text(lx, f(y + 1.1), String(i + 1), { color: INK, size: 3.2, weight: 700 });
     if (key) {
       const w = it.name.length * 0.62 * 2.6 + 2.2;
-      s += text(it.side === 'L' ? lx + 4.2 : lx - 4.2, f(y + 0.95), it.name, { color: LEAFDARK, size: 2.6, anchor: it.side === 'L' ? 'start' : 'end', weight: 600 });
+      s += text(it.side === 'L' ? lx + 4.2 : lx - 4.2, f(y + 0.95), it.name, { color: ANSWER, size: 2.6, anchor: it.side === 'L' ? 'start' : 'end', weight: 600 });
       sx = it.side === 'L' ? lx + 4.2 + w : lx - 4.2 - w;
     }
     s += line(f(sx), f(y), it.anchor[0], f(it.anchor[1]), { color: INK, width: 0.3 });
@@ -234,7 +234,7 @@ function labels(items: Item[], key: boolean, cy: number) {
 function answerTable(items: Item[], key: boolean, top: number) {
   let s = T(10, top + 3.6, key ? 'Answer key' : 'Answer table: write the name of each numbered structure', { size: 3.4, weight: 700 });
   if (key) {
-    items.forEach((it, i) => { const [full, role] = ROLES[it.name], y = top + 9.5 + i * 3.6; s += T(10, y, `${i + 1}.`, { size: 2.6, weight: 700 }) + T(16, y, `<tspan fill="${LEAFDARK}" style="fill:${LEAFDARK};font-weight:700">${full}</tspan> — ${role}`, { size: 2.6, color: MUTED }); });
+    items.forEach((it, i) => { const [full, role] = ROLES[it.name], y = top + 9.5 + i * 3.6; s += T(10, y, `${i + 1}.`, { size: 2.6, weight: 700 }) + T(16, y, `<tspan fill="${ANSWER}" style="fill:${ANSWER};font-weight:700">${full}</tspan>: ${role}`, { size: 2.6, color: MUTED }); });
   } else {
     items.forEach((it, i) => {
       const col = i < 6 ? 0 : 1, x = 10 + col * 88, y = top + 8 + (i % 6) * 7;
@@ -250,12 +250,12 @@ function cellSheet(kind, key, top, H) {
 }
 // --- Punnett grids -----------------------------------------------------------
 const combine = (g1, g2) => { let out = ''; for (let i = 0; i < g1.length; i++) out += [g1[i], g2[i]].sort().join(''); return out; };
-const shade = geno => geno.length === 2 ? (geno[0] === geno[0].toUpperCase() ? '#e6f2e8' : '#fde7d9') : (geno[0] === 'A' ? (geno[2] === 'B' ? '#e6f2e8' : '#fff3d6') : (geno[2] === 'B' ? '#edf3f9' : '#fde7d9'));
+const shade = geno => geno.length === 2 ? (geno[0] === geno[0].toUpperCase() ? '#d9d0ec' : '#ffffff') : (geno[0] === 'A' ? (geno[2] === 'B' ? '#d0c5e8' : '#efeaf8') : (geno[2] === 'B' ? '#fbe1ee' : '#ffffff'));
 function punnettGrid(gx, gy, c, g, n, topG, leftG) {
   const size = n === 2 ? 4.4 : 3.3;
   let s = text(f(gx + g + n * c / 2), f(gy - 2), 'Parent 1 gametes', { size: 2.6, color: MUTED }) + `<text transform="translate(${f(gx - 3)} ${f(gy + g + n * c / 2)}) rotate(-90)" text-anchor="middle" fill="${MUTED}" style="fill:${MUTED};font-size:2.6px">Parent 2 gametes</text>`;
-  for (let j = 0; j < n; j++) { s += rect(f(gx + g + j * c), gy, c, g, { fill: '#edf4ef', stroke: INK, width: 0.35 }); if (topG) s += text(f(gx + g + j * c + c / 2), f(gy + g / 2 + size * 0.36), topG[j], { color: INK, size, weight: 700 }); }
-  for (let i = 0; i < n; i++) { s += rect(gx, f(gy + g + i * c), g, c, { fill: '#edf4ef', stroke: INK, width: 0.35 }); if (leftG) s += text(f(gx + g / 2), f(gy + g + i * c + c / 2 + size * 0.36), leftG[i], { color: INK, size, weight: 700 }); }
+  for (let j = 0; j < n; j++) { s += rect(f(gx + g + j * c), gy, c, g, { fill: '#f0ebf8', stroke: INK, width: 0.35 }); if (topG) s += text(f(gx + g + j * c + c / 2), f(gy + g / 2 + size * 0.36), topG[j], { color: INK, size, weight: 700 }); }
+  for (let i = 0; i < n; i++) { s += rect(gx, f(gy + g + i * c), g, c, { fill: '#f0ebf8', stroke: INK, width: 0.35 }); if (leftG) s += text(f(gx + g / 2), f(gy + g + i * c + c / 2 + size * 0.36), leftG[i], { color: INK, size, weight: 700 }); }
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const geno = topG && leftG ? combine(topG[j], leftG[i]) : '';
     s += rect(f(gx + g + j * c), f(gy + g + i * c), c, c, { fill: geno ? shade(geno) : '#fff', stroke: INK, width: 0.35 });
@@ -265,7 +265,7 @@ function punnettGrid(gx, gy, c, g, n, topG, leftG) {
 }
 function answerLines(ax, y0, rows, gap) {
   let s = '';
-  rows.forEach(([label, ans], i) => { const y = y0 + i * gap; s += T(ax, y, label, { size: 2.8, color: MUTED }); s += ans ? T(ax, y + 6.3, ans, { size: 3.3, weight: 700, color: LEAFDARK }) : rule(ax, y + 8, 180); });
+  rows.forEach(([label, ans], i) => { const y = y0 + i * gap; s += T(ax, y, label, { size: 2.8, color: MUTED }); s += ans ? T(ax, y + 6.3, ans, { size: 3.3, weight: 700, color: ANSWER }) : rule(ax, y + 8, 180); });
   return s;
 }
 function monohybridSheet(key, top) {
@@ -288,7 +288,7 @@ function dihybridSheet(key, top) {
   s += punnettGrid(34, y0 + 12, 15, 12, 4, key ? gam : null, key ? gam : null);
   if (key) {
     s += T(ax, y0 + 18, 'Genotype ratio (9 genotypes)', { size: 2.8, color: MUTED });
-    ['1 AABB : 2 AABb : 1 AAbb', '2 AaBB : 4 AaBb : 2 Aabb', '1 aaBB : 2 aaBb : 1 aabb'].forEach((ln, i) => { s += T(ax, y0 + 24 + i * 5, ln, { size: 3, weight: 700, color: LEAFDARK }); });
+    ['1 AABB : 2 AABb : 1 AAbb', '2 AaBB : 4 AaBb : 2 Aabb', '1 aaBB : 2 aaBb : 1 aabb'].forEach((ln, i) => { s += T(ax, y0 + 24 + i * 5, ln, { size: 3, weight: 700, color: ANSWER }); });
     s += answerLines(ax, y0 + 42, [['Phenotype ratio (A_B_ : A_bb : aaB_ : aabb)', '9 : 3 : 3 : 1'], ['Chance of an aabb offspring', '1 in 16 (6.25%)'], ['Chance of both dominant traits', '9 in 16 (56.25%)']], 15);
   } else {
     s += T(ax, y0 + 18, 'Genotype ratio', { size: 2.8, color: MUTED }) + rule(ax, y0 + 26, 180) + rule(ax, y0 + 33, 180);
@@ -300,12 +300,12 @@ function dihybridSheet(key, top) {
     ['Recessive a, dominant B (aaB_)', 'aaBB, aaBb', '3', '3/16'],
     ['Recessive for both traits (aabb)', 'aabb', '1', '1/16'],
   ];
-  s += rect(10, ty, 170, 7, { fill: '#edf4ef', stroke: 'none', width: 0 });
+  s += rect(10, ty, 170, 7, { fill: '#f0ebf8', stroke: 'none', width: 0 });
   ['Phenotype class', 'Genotypes in this class', 'Boxes', 'Fraction'].forEach((h, i) => { s += T(cols[i] + 2, ty + 4.7, h, { size: 2.8, weight: 700 }); });
   rows.forEach((r, i) => {
     const y = ty + 7 + i * 7.5;
     s += rule(10, y + 7.5, 180) + T(cols[0] + 2, y + 4.9, r[0], { size: 2.8 });
-    if (key) r.slice(1).forEach((v, k) => { s += T(cols[k + 1] + 2, y + 4.9, v, { size: 2.8, weight: 700, color: LEAFDARK }); });
+    if (key) r.slice(1).forEach((v, k) => { s += T(cols[k + 1] + 2, y + 4.9, v, { size: 2.8, weight: 700, color: ANSWER }); });
   });
   s += rule(10, ty + 7, 180);
   const py = ty + 46;
@@ -314,7 +314,7 @@ function dihybridSheet(key, top) {
   [['P(A_B_) = P(A_) × P(B_) =', '3/4 × 3/4 = 9/16'], ['P(A_bb) = P(A_) × P(bb) =', '3/4 × 1/4 = 3/16'], ['P(aaB_) = P(aa) × P(B_) =', '1/4 × 3/4 = 3/16'], ['P(aabb) = P(aa) × P(bb) =', '1/4 × 1/4 = 1/16']].forEach(([lhs, ans], i) => {
     const y = py + 19 + i * 7.5;
     s += T(12, y, lhs, { size: 3 });
-    s += key ? T(64, y, ans, { size: 3, weight: 700, color: LEAFDARK }) : rule(64, y + 1, 120);
+    s += key ? T(64, y, ans, { size: 3, weight: 700, color: ANSWER }) : rule(64, y + 1, 120);
   });
   return s;
 }
@@ -338,10 +338,10 @@ function pedigreeSheet(key, top) {
     const y = rowY[gen], fill = key && affected ? INK : '#fff';
     s += sex === 'M' ? rect(x - r, y - r, 2 * r, 2 * r, { fill, stroke: INK, width: 0.5 }) : circle(x, y, r, { fill, stroke: INK, width: 0.5 });
     s += text(x, y + r + 4, id, { color: MUTED, size: 2.8 });
-    if (key) s += text(x, y + r + 8, geno, { color: LEAFDARK, size: 2.8, weight: 700 });
+    if (key) s += text(x, y + r + 8, geno, { color: ANSWER, size: 2.8, weight: 700 });
   }
   const ly = top + 124;
-  s += rect(10, ly - 6, 170, 20, { fill: '#fffdf7', stroke: RULE, width: 0.3, rx: 1.5 });
+  s += rect(10, ly - 6, 170, 20, { fill: '#ffffff', stroke: RULE, width: 0.3, rx: 1.5 });
   [[14, 'M', false, 'Unaffected male'], [58, 'F', false, 'Unaffected female'], [104, 'M', true, 'Affected male'], [144, 'F', true, 'Affected female']].forEach(([x, sex, aff, label]) => {
     s += sex === 'M' ? rect(x - 2.4, ly - 2.4, 4.8, 4.8, { fill: aff ? INK : '#fff', stroke: INK, width: 0.4 }) : circle(x, ly, 2.4, { fill: aff ? INK : '#fff', stroke: INK, width: 0.4 });
     s += T(x + 4.5, ly + 1, label, { size: 2.7 });

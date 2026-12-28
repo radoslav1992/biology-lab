@@ -97,6 +97,22 @@ const maize = rnd => { // an ear of corn: purple and yellow kernels, the classic
   return ground('#efe0ae') + path(kernels.true, C.violetMid, C.violet, 1.1) + path(kernels.false, '#fff3c4', '#c4a243', 1.1);
 };
 
+// Two ideas in the concept notes that no tool covers
+const metaphase = rnd => { // chromosomes lined up on the equator, pulled from both poles
+  const ys = [22, 33.5, 44.5, 55.5, 66.5, 78], fibers = ys.map(y => `M12 50Q30 ${n(50 + (y - 50) * 1.15)} 49 ${y}Q70 ${n(50 + (y - 50) * 1.15)} 88 50`).join('') + 'M12 50C30 8 70 8 88 50C70 92 30 92 12 50';
+  return ground('#fff') + path(blob(50, 50, 47, 44, rnd, 0.03, 12), C.pinkWash, C.pinkDark, 1.8) + path(fibers, 'none', C.pink, 1)
+    + ys.map((y, i) => { const w = 5.4 + (i % 3) * 1.2; return path(`M${50 - w} ${y - 4}Q50 ${y + 0.6} ${50 + w} ${y - 4}M${50 - w} ${y + 4}Q50 ${y - 0.6} ${50 + w} ${y + 4}`, 'none', C.violet, 3.6); }).join('') + [12, 88].map(x => circle(x, 50, 2.6, C.violetMid, C.violet, 1)).join('');
+};
+const selection = rnd => { // the same beetles in two colors: the dark form takes over from left to right
+  let s = ground(C.greenWash); const placed = [];
+  for (let k = 0; k < 900 && placed.length < 24; k++) {
+    const x = 6 + rnd() * 88, y = 6 + rnd() * 88; if (placed.some(p => Math.hypot(p[0] - x, p[1] - y) < 17)) continue; placed.push([x, y]);
+    const dark = rnd() < 0.15 + (x / 100) * 0.95, [fill, edge] = dark ? [C.violetMid, C.violet] : [C.pinkPale, C.pinkDark];
+    s += `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(rnd() * 360)})">${path('M-5-3.4l-3-2M-6 0h-3.4M-5 3.4l-3 2M5-3.4l3-2M6 0h3.4M5 3.4l3 2', 'none', edge, 1)}<ellipse rx="5.6" ry="7.4" fill="${fill}" stroke="${edge}" stroke-width="1.3"/>${path('M-4.6-4.2Q0-2 4.6-4.2M0-3.2V7.2', 'none', edge, 1.1)}</g>`;
+  }
+  return s;
+};
+
 // Organelles, for the atlas
 const nucleusLarge = rnd => ground(C.pinkWash) + path(blob(50, 50, 42, 40, rnd, 0.03, 13), C.violetPale, C.violet, 1.8) + path(blob(50, 50, 38, 36, rnd, 0.03, 13), '#d9d0ec', C.violet, 1.2)
   + Array.from({ length: 11 }, (_, i) => { const a = (i / 11) * 6.283 + 0.2; return path(`M${n(50 + 36 * Math.cos(a))} ${n(50 + 34 * Math.sin(a))}L${n(50 + 43 * Math.cos(a))} ${n(50 + 41 * Math.sin(a))}`, 'none', C.pinkWash, 4.4); }).join('')
@@ -117,8 +133,12 @@ const SPECIMENS = {
   '/tools/water-potential/': plasmolysis, '/tools/bacterial-growth/': bacilli, '/tools/energy-pyramid/': pyramid,
   '/tools/predator-prey/': waves, '/tools/dilution-calculator/': dilution, '/tools/chi-square-test/': maize,
   nucleus: nucleusLarge, mitochondrion: mitoLarge, chloroplast: chloroplastLarge, ribosome: ribosomeLarge,
+  'mitosis-and-meiosis': metaphase, 'natural-selection': selection,
   'endoplasmic-reticulum': erLarge, 'golgi-apparatus': golgiLarge, lysosome: lysosomeLarge, 'cell-membrane': membraneLarge,
 };
-/** Specimen for a tool route or an organelle slug, as the inside of a 100 × 100 SVG. */
+/** The specimen beside a concept note: its own, or the one for the tool or organelle it teaches. */
+const NOTE_SPECIMENS = { 'dna-structure': '/dna-transcription-translation/', 'transcription-and-translation': 'ribosome', photosynthesis: 'chloroplast', 'cellular-respiration': 'mitochondrion' };
+export const noteSpecimen = note => specimen(note.slug in SPECIMENS ? note.slug : NOTE_SPECIMENS[note.slug] ?? note.href);
+/** Specimen for a tool route, an organelle slug or a note's own drawing, as the inside of a 100 × 100 SVG. */
 export const specimen = key => (SPECIMENS[key] ? SPECIMENS[key](random([...key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) | 0)) : '');
 export const hasSpecimen = key => key in SPECIMENS;

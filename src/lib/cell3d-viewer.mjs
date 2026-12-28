@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildCell, HOME_VIEW, explodeScale } from './cell3d-models.mjs';
 
+const MARK_SURFACE = new THREE.Color('#920f26'); // darker, because the lights wash a surface out
 const MARK = new THREE.Color('#c21f3a'); // the red that marks the selected structure here, in the labels and in the 2D diagram
 const BLACK = new THREE.Color(0, 0, 0);
 // Clicks go through the see-through outer layers to the organelle behind them.
@@ -192,7 +193,7 @@ export function createViewer(o) {
         // Tint the surface as well as lighting it: red light alone turns the green chloroplasts gray.
         m.userData.color ??= m.color.clone();
         m.color.copy(m.userData.color);
-        if (on) m.color.lerp(MARK, 0.62 * strength);
+        if (on) m.color.lerp(MARK_SURFACE, 0.85 * strength);
         m.emissive.copy(on ? MARK : BLACK);
         m.emissiveIntensity = on ? 0.5 * strength : 1;
       }

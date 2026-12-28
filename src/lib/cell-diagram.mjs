@@ -131,16 +131,17 @@ function label(n, name, x, y, color, hi, opts = {}) {
     const w = Math.round(name.length * 7.8 + 20), rx0 = anchor === 'end' ? tx - w + 9 : tx - 9;
     d += rect(rx0, ty - 16, w, 24, { fill: C.mark, stroke: C.white, width: 1.5, rx: 3 }).replace('<rect', '<rect class="cell-callout"');
     d += text(tx, ty, name, { color: C.white, size: 13.5, weight: 700, anchor, cls: 'cell-callout' });
-    d += circle(x, y, 12, { fill: C.mark, stroke: C.white, width: 2 });
+    d += ' ' + circle(x, y, 12, { fill: C.mark, stroke: C.white, width: 2 });
     d += text(x, y + 4.5, String(n), { color: C.white, size: 12.5, weight: 700 });
   } else {
     d += circle(x, y, 11, { fill: C.white, stroke: color, width: 2 });
     d += text(x, y + 4.2, String(n), { color: C.ink, size: 12, weight: 700 });
-    d += text(tx, ty, name, { color: C.ink, size: 13, weight: 600, anchor, cls: 'cell-name' });
+    d += ' ' + text(tx, ty, name, { color: C.ink, size: 13, weight: 600, anchor, cls: 'cell-name' });
   }
   return group(d, { class: 'cell-label' });
 }
-const link = (slug, title, inner, hi) => `<a href="/cells/${slug}/" data-organelle="${slug}"${hi ? ' data-highlight="true"' : ''} aria-label="${title}: open the atlas page"><title>${title}</title>${inner}</a>`;
+// The spoken name starts with what the label shows: the number and the name, or the other way round when it is highlighted.
+const link = (slug, title, shown, inner, hi) => `<a href="/cells/${slug}/" data-organelle="${slug}"${hi ? ' data-highlight="true"' : ''} aria-label="${shown}: open the atlas page"><title>${title}</title>${inner}</a>`;
 /**
  * Quiz pointer: a numbered badge at `at`, a leader line to `tip` (a point on the structure itself) ending in a dot, and
  * the structure's name beside the badge. With no `tip` the badge sits on the structure. The name is in the markup but
@@ -171,7 +172,7 @@ export function drawCell(kind, { highlight, pointers = false } = {}) {
   const add = (slug, name, art, atlas, quiz) => {
     n += 1; const o = organelles[slug]; items.push({ n, slug, name: o.title, note: o.type, color: STYLE[slug].stroke });
     if (pointers) { parts.push(group(art, { 'data-structure': slug })); marks.push({ n, id: slug, name, ...quiz }); }
-    else parts.push(link(slug, o.title, art + label(n, name, atlas[0], atlas[1], atlas[2], hi(slug), atlas[3]), hi(slug)));
+    else parts.push(link(slug, o.title, hi(slug) ? `${name} ${n}` : `${n} ${name}`, art + label(n, name, atlas[0], atlas[1], atlas[2], hi(slug), atlas[3]), hi(slug)));
   };
   const addExtra = ([name, note, short], art, atlas, quiz) => {
     n += 1; items.push({ n, slug: null, name, note: short || note.split(/[;,]/)[0], color: '#767080' });
