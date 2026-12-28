@@ -10,7 +10,8 @@
     "test": "node --test tests/*.test.mjs",
     "check": "astro build && node --test tests/*.test.mjs",
     "llms": "node scripts/llms.mjs",
-    "og-image": "node scripts/og-image.mjs"
+    "og-image": "node scripts/og-image.mjs",
+    "stem-section": "node scripts/stem-section.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.5.1",
