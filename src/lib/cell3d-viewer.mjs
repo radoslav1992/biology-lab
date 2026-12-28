@@ -5,7 +5,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildCell, HOME_VIEW, explodeScale } from './cell3d-models.mjs';
 
-const CORAL = new THREE.Color('#e2703a');
+const MARK_SURFACE = new THREE.Color('#920f26'); // darker, because the lights wash a surface out
+const MARK = new THREE.Color('#c21f3a'); // the red that marks the selected structure here, in the labels and in the 2D diagram
 const BLACK = new THREE.Color(0, 0, 0);
 // Clicks go through the see-through outer layers to the organelle behind them.
 const SHELLS = new Set(['cell-membrane', 'cell-wall', 'cytoplasm']);
@@ -40,12 +41,12 @@ export function createViewer(o) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.5;
   pmrem.dispose();
-  scene.add(new THREE.HemisphereLight('#fff6e6', '#204a38', 1.5));
+  scene.add(new THREE.HemisphereLight('#ffffff', '#d9cdea', 1.7));
   const key = new THREE.DirectionalLight('#ffffff', 2.4);
   key.position.set(9, 14, 11);
-  const fill = new THREE.DirectionalLight('#d6ecff', 0.9);
+  const fill = new THREE.DirectionalLight('#ece4ff', 0.9);
   fill.position.set(-12, 3, -4);
-  const rim = new THREE.DirectionalLight('#ffe2c8', 1.2);
+  const rim = new THREE.DirectionalLight('#ffe3ef', 1.0);
   rim.position.set(-2, -6, -14);
   scene.add(key, fill, rim);
 
@@ -65,7 +66,7 @@ export function createViewer(o) {
 
   // Leader lines: from where each structure sits in the cell to where its label floats when exploded.
   const leaderGeo = new THREE.BufferGeometry();
-  const leaders = new THREE.LineSegments(leaderGeo, new THREE.LineDashedMaterial({ color: '#d0ed9a', dashSize: 0.32, gapSize: 0.22, transparent: true, opacity: 0, depthWrite: false }));
+  const leaders = new THREE.LineSegments(leaderGeo, new THREE.LineDashedMaterial({ color: '#34206b', dashSize: 0.32, gapSize: 0.22, transparent: true, opacity: 0, depthWrite: false }));
   leaders.frustumCulled = false;
   leaders.renderOrder = 20;
   scene.add(leaders);
@@ -185,12 +186,16 @@ export function createViewer(o) {
     for (const m of materialsOf(id)) {
       const g = m.userData.glass;
       if (g) {
-        g.uRim.value.copy(on ? CORAL : m.userData.base.rim);
+        g.uRim.value.copy(on ? MARK : m.userData.base.rim);
         g.uMax.value = on ? Math.min(1, m.userData.base.max + 0.15) : m.userData.base.max;
         g.uMin.value = on ? Math.min(0.6, m.userData.base.min + 0.08 * strength) : m.userData.base.min;
       } else if (m.emissive) {
-        m.emissive.copy(on ? CORAL : BLACK);
-        m.emissiveIntensity = on ? 0.45 * strength : 1;
+        // Tint the surface as well as lighting it: red light alone turns the green chloroplasts gray.
+        m.userData.color ??= m.color.clone();
+        m.color.copy(m.userData.color);
+        if (on) m.color.lerp(MARK_SURFACE, 0.85 * strength);
+        m.emissive.copy(on ? MARK : BLACK);
+        m.emissiveIntensity = on ? 0.5 * strength : 1;
       }
     }
   }

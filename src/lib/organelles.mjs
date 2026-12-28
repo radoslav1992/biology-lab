@@ -5,7 +5,7 @@
 export const organelles = {
   nucleus: {
     title: 'Nucleus',
-    type: 'Organelle · double membrane',
+    type: 'Organelle, double membrane',
     foundIn: ['Animal cells', 'Plant cells', 'Fungi', 'Protists'],
     intro: 'The nucleus stores the cell’s DNA and decides which genes are read at any moment. Its double membrane, the nuclear envelope, is pierced by pores that let RNA and proteins pass between nucleus and cytoplasm.',
     properties: [
@@ -33,7 +33,7 @@ export const organelles = {
     title: 'Mitochondrion',
     // Searchers mostly use the plural, so the page title leads with it.
     seoTitle: 'Mitochondria (Mitochondrion): Structure and Function',
-    type: 'Organelle · double membrane',
+    type: 'Organelle, double membrane',
     foundIn: ['Animal cells', 'Plant cells', 'Fungi', 'Protists'],
     intro: 'Mitochondria run aerobic respiration, converting the energy in glucose and fats into ATP the cell can spend. Their folded inner membrane and their own small genome are relics of free-living bacteria.',
     properties: [
@@ -59,7 +59,7 @@ export const organelles = {
   },
   chloroplast: {
     title: 'Chloroplast',
-    type: 'Plastid · double membrane',
+    type: 'Plastid, double membrane',
     foundIn: ['Plant cells', 'Algae and some protists'],
     intro: 'Chloroplasts capture light energy and use it to build sugar from carbon dioxide and water. Stacked membrane discs called thylakoids hold the chlorophyll; the fluid stroma around them runs the Calvin cycle.',
     properties: [
@@ -84,7 +84,7 @@ export const organelles = {
   },
   ribosome: {
     title: 'Ribosome',
-    type: 'Molecular machine · no membrane',
+    type: 'Molecular machine, no membrane',
     foundIn: ['Animal cells', 'Plant cells', 'Fungi', 'Protists', 'Bacteria and archaea'],
     intro: 'Ribosomes read messenger RNA three bases at a time and link amino acids into proteins. They have no membrane and occur in every living cell, from bacteria to humans.',
     properties: [
@@ -109,7 +109,7 @@ export const organelles = {
   },
   'endoplasmic-reticulum': {
     title: 'Endoplasmic reticulum',
-    type: 'Organelle · single membrane network',
+    type: 'Organelle, single membrane network',
     foundIn: ['Animal cells', 'Plant cells', 'Fungi', 'Protists'],
     intro: 'The endoplasmic reticulum (ER) is a maze of membrane tubes and sacs continuous with the nuclear envelope. Rough ER, studded with ribosomes, folds and packages proteins; smooth ER makes lipids and detoxifies drugs.',
     properties: [
@@ -135,7 +135,7 @@ export const organelles = {
   },
   'golgi-apparatus': {
     title: 'Golgi apparatus',
-    type: 'Organelle · single membrane stacks',
+    type: 'Organelle, single membrane stacks',
     foundIn: ['Animal cells', 'Plant cells', 'Fungi', 'Protists'],
     intro: 'The Golgi apparatus receives proteins and lipids from the ER, finishes them, and sorts them into vesicles for delivery. Cargo goes to the cell membrane, to lysosomes, or out of the cell: think of a mail room that modifies, labels, addresses, and ships.',
     properties: [
@@ -161,7 +161,7 @@ export const organelles = {
   },
   lysosome: {
     title: 'Lysosome',
-    type: 'Organelle · single membrane',
+    type: 'Organelle, single membrane',
     foundIn: ['Animal cells', 'Protists', 'Fungi and plants (as lytic vacuoles)'],
     intro: 'Lysosomes are acidic sacs of enzymes that digest worn-out organelles, engulfed microbes, and large molecules. The pieces are recycled as building blocks, and a single membrane keeps roughly 50 kinds of hydrolase safely walled off from the cytosol.',
     properties: [
@@ -187,7 +187,7 @@ export const organelles = {
   },
   'cell-membrane': {
     title: 'Cell membrane',
-    type: 'Boundary · phospholipid bilayer',
+    type: 'Boundary, phospholipid bilayer',
     foundIn: ['Animal cells', 'Plant cells', 'Fungi', 'Protists', 'Bacteria and archaea'],
     intro: 'The cell membrane, or plasma membrane, is a phospholipid bilayer about 7–8 nm thick that separates a cell from its surroundings. Embedded proteins let it choose what enters and leaves, receive signals, and hold on to neighbors.',
     properties: [
@@ -242,7 +242,7 @@ export const cellTypes = {
     description: 'A flexible, roughly rounded cell 10–30 µm across, bounded only by its membrane. It has a pair of centrioles near the nucleus and many lysosomes, but no wall, no chloroplasts, and no large central vacuole.',
     organelles: ['nucleus', 'mitochondrion', 'ribosome', 'endoplasmic-reticulum', 'golgi-apparatus', 'lysosome', 'cell-membrane'],
     extras: [
-      ['Centrioles', 'A pair of short microtubule cylinders at right angles; they organize the spindle during cell division.', 'Microtubule pair · organizes the spindle'],
+      ['Centrioles', 'A pair of short microtubule cylinders at right angles; they organize the spindle during cell division.', 'Microtubule pair, organizes the spindle'],
     ],
   },
   plant: {
@@ -250,8 +250,8 @@ export const cellTypes = {
     description: 'A boxy cell 10–100 µm across held rigid by a cellulose wall outside the membrane. A large central vacuole fills most of the interior, chloroplasts line the cytoplasm, and there are no centrioles or true lysosomes.',
     organelles: ['nucleus', 'mitochondrion', 'chloroplast', 'ribosome', 'endoplasmic-reticulum', 'golgi-apparatus', 'cell-membrane'],
     extras: [
-      ['Cell wall', 'A rigid layer of cellulose fibers outside the membrane, typically 0.1–10 µm thick, that gives the cell its shape and resists turgor pressure.', 'Cellulose layer · outside the membrane'],
-      ['Central vacuole', 'A water-filled sac bounded by the tonoplast that can occupy 80–90% of the cell’s volume; it stores water, ions, and pigments and keeps the cell turgid.', 'Water-filled sac · up to 90% of the volume'],
+      ['Cell wall', 'A rigid layer of cellulose fibers outside the membrane, typically 0.1–10 µm thick, that gives the cell its shape and resists turgor pressure.', 'Cellulose layer, outside the membrane'],
+      ['Central vacuole', 'A water-filled sac bounded by the tonoplast that can occupy 80–90% of the cell’s volume; it stores water, ions, and pigments and keeps the cell turgid.', 'Water-filled sac, up to 90% of the volume'],
     ],
   },
 };

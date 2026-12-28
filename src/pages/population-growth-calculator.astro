@@ -1,6 +1,7 @@
 ---
 import AdSlot from '../components/AdSlot.astro';
-import ClassroomStrip from '../components/ClassroomStrip.astro';
+import ToolAbout from '../components/ToolAbout.astro';
+import ToolHead from '../components/ToolHead.astro';
 import Exploration from '../components/Exploration.astro';
 import Faq from '../components/Faq.astro';
 import WorkedExamples from '../components/WorkedExamples.astro';
@@ -8,6 +9,7 @@ import { faqs } from '../lib/faqs.mjs';
 import { findExploration, prefillHref } from '../lib/explorations.mjs';
 import { timeToReach, afterDoublings, doublingTimes, doublingTime, compoundGrowth, growthRateFromCounts, doublingSolution } from '../lib/population.mjs';
 import { fmt } from '../lib/format.mjs';
+import { doublingChart } from '../lib/doubling-chart.mjs';
 import Layout from '../layouts/Layout.astro';
 import PopulationGrowth from '../components/PopulationGrowth.astro';
 import RelatedTools from '../components/RelatedTools.astro';
@@ -60,32 +62,36 @@ const rates = [
 ];
 ---
 <Layout title={title} section="Population growth" breadcrumbs={[['Tools', '/tools/'], ['Population growth calculator', '/population-growth-calculator/']]} description={description}>
-<div class="intro"><div><div class="eyebrow">Ecology and algebra, one step at a time</div><h1>Population growth calculator: solve growth and doubling-time problems step by step</h1><p>Type in a word problem such as “a town has a population of 2,000 and grows at 2.5% every year: how long until it reaches 2,700?” or “a city doubles its size every 21 years” and get the answer with every step. The solver finds the population after t years with N = N₀(1 + r)^t, the years needed to reach a target with t = ln(N ÷ N₀) ÷ ln(1 + r), the doubling time, and the growth rate between two counts. Further down, a second calculator draws exponential and logistic growth curves. It is for algebra, biology and environmental science students, and for teachers who want checked answers.</p></div></div>
-<section id="doubling" class="doubling-answer" aria-labelledby="doubling-heading">
-<div class="section-heading"><div><div class="eyebrow">Doubles every T years</div><h2 id="doubling-heading">Population doubling formula: P = P₀ × 2^(t/T)</h2><p>When a word problem says a town or city “doubles its size every T years”, you do not need a growth rate at all. Count how many times the population doubles in the time you are given, then multiply the starting population by 2 that many times.</p></div></div>
-<div class="formula worked-formula">P = P₀ × 2^(t ÷ T)</div>
-<ul class="doubling-terms"><li><strong>P</strong> is the population after t years, the number the question asks for.</li><li><strong>P₀</strong> is the population now (“currently”).</li><li><strong>T</strong> is the doubling time: the population doubles once every T years.</li><li><strong>t ÷ T</strong> is the number of doublings, and 2^(t ÷ T) is how many times larger the population becomes.</li></ul>
-<div class="doubling-grid">
-<article class="worked-card"><span class="worked-number">Worked example</span><h3>A city doubles its size every {doubling.td} years. If the population is currently {fmt(doubling.n0, 0)}, what will the population be in {doubling.t} years?</h3><ol>{answer.steps.map(step => <li>{step}</li>)}</ol><p class="worked-answer"><strong>Answer:</strong> {fmt(answer.rounded, 0)} people.</p><a class="text-link" href={prefillHref('', 'doublings', doubling)}>Open this problem in the solver <span aria-hidden="true">↗</span></a></article>
-<doubling-quick class="doubling-quick"><h3>Population doubling calculator</h3><p class="small-note">Type the numbers from your problem. Use the same time unit (years, days or hours) for T and t.</p><div class="doubling-fields"><label class="field">Population now, P₀<input type="number" data-dq="n0" min="1" step="any" value={doubling.n0}/></label><label class="field">Doubles every T<input type="number" data-dq="td" min="0.01" step="any" value={doubling.td}/></label><label class="field">Time from now, t<input type="number" data-dq="t" min="0" step="any" value={doubling.t}/></label></div><div class="result-grid doubling-results" aria-live="polite"><div class="result-tile"><span>Doublings t ÷ T</span><strong data-dq-out="doublings">{fmt(answer.doublings, 4)}</strong></div><div class="result-tile"><span>Growth factor 2^(t ÷ T)</span><strong data-dq-out="factor">{fmt(answer.factor, 4)}×</strong></div><div class="result-tile"><span>Population after t</span><strong data-dq-out="n">{answer.text}</strong></div></div><ol class="doubling-steps" data-dq-steps>{answer.steps.map(step => <li>{step}</li>)}</ol><p class="error" data-dq-error role="alert"></p></doubling-quick>
+<ToolHead><h1>Population growth calculator: solve growth and doubling-time problems step by step</h1></ToolHead>
+<section id="doubling" aria-labelledby="doubling-heading">
+<doubling-quick class="workbench doubling-quick">
+  <div class="canvas-pane"><div class="graph" data-dq-chart><svg viewBox="0 0 720 300" style="--narrow:400/300" role="img" aria-label="Columns showing the population after each doubling" set:html={doublingChart(doubling.n0, doubling.td, doubling.t)}/></div>
+  <div class="result-grid" aria-live="polite"><div class="result-tile"><span>Doublings t ÷ T</span><strong data-dq-out="doublings">{fmt(answer.doublings, 4)}</strong></div><div class="result-tile"><span>Growth factor 2^(t ÷ T)</span><strong data-dq-out="factor">{fmt(answer.factor, 4)}×</strong></div><div class="result-tile"><span>Population after t</span><strong data-dq-out="n">{answer.text}</strong></div></div></div>
+  <div class="controls"><h2>Population doubling calculator</h2><p>Type the numbers from your problem. Use the same time unit (years, days or hours) for T and t.</p><label class="field">Population now, P₀<input type="number" data-dq="n0" min="1" step="any" value={doubling.n0}/></label><label class="field">Doubles every T<input type="number" data-dq="td" min="0.01" step="any" value={doubling.td}/></label><label class="field">Time from now, t<input type="number" data-dq="t" min="0" step="any" value={doubling.t}/></label><p class="error" data-dq-error role="alert"></p></div>
+  <ol class="doubling-steps" data-dq-steps>{answer.steps.map(step => <li>{step}</li>)}</ol>
+</doubling-quick>
+<nav class="related page-jump" aria-label="On this page"><a href="#doubling">Doubles every T years</a><a href="#word-problems">Word-problem solver</a><a href="#worked-examples">Growth after t years</a><a href="#doubling-problems">Doubling-time problems</a><a href="#time-to-reach">How long until it reaches…</a><a href="#growth-curve">Exponential &amp; logistic curves</a><a href="#growth-models-heading">Formulas</a></nav>
+<div class="doubling-text">
+<div class="explanation"><h2 id="doubling-heading">Population doubling formula: P = P₀ × 2^(t/T)</h2><p>When a word problem says a town or city “doubles its size every T years”, you do not need a growth rate at all. Count how many times the population doubles in the time you are given, then multiply the starting population by 2 that many times.</p><div class="formula">P = P₀ × 2^(t ÷ T)</div>
+<ul><li><strong>P</strong> is the population after t years, the number the question asks for.</li><li><strong>P₀</strong> is the population now (“currently”).</li><li><strong>T</strong> is the doubling time: the population doubles once every T years.</li><li><strong>t ÷ T</strong> is the number of doublings, and 2^(t ÷ T) is how many times larger the population becomes.</li></ul>
+<p>If t ÷ T is not a whole number, use the power key on a calculator rather than counting: {fmt(doubling.n0, 0)} people doubling every {doubling.td} years reach {fmt(partial.rounded, 0)} after 100 years, because 100 ÷ 41 = {fmt(partial.doublings, 3)} doublings and 2^{fmt(partial.doublings, 3)} ≈ {fmt(partial.factor, 4)}. To go the other way and find the doubling time from a growth rate, use T = ln 2 ÷ ln(1 + r), or the rule of 70: a town growing 2% a year doubles in about 35 years. <a class="text-link" href="#doubling-problems">More doubling-time problems</a></p></div>
+<article class="worked-card"><span class="worked-number">Worked example</span><h3>A city doubles its size every {doubling.td} years. If the population is currently {fmt(doubling.n0, 0)}, what will the population be in {doubling.t} years?</h3><ol>{answer.steps.map(step => <li>{step}</li>)}</ol><p class="worked-answer"><strong>Answer:</strong> {fmt(answer.rounded, 0)} people.</p><a class="text-link" href={prefillHref('', 'doublings', doubling)}>Open this problem in the solver</a></article>
 </div>
-<p class="doubling-more">If t ÷ T is not a whole number, use the power key on a calculator rather than counting: {fmt(doubling.n0, 0)} people doubling every {doubling.td} years reach {fmt(partial.rounded, 0)} after 100 years, because 100 ÷ 41 = {fmt(partial.doublings, 3)} doublings and 2^{fmt(partial.doublings, 3)} ≈ {fmt(partial.factor, 4)}. To go the other way and find the doubling time from a growth rate, use T = ln 2 ÷ ln(1 + r), or the rule of 70: a town growing 2% a year doubles in about 35 years. <a class="text-link" href="#doubling-problems">More doubling-time problems ↓</a></p>
 </section>
-<nav class="related page-jump" aria-label="On this page"><a href="#doubling">Doubles every T years ↓</a><a href="#word-problems">Word-problem solver ↓</a><a href="#worked-examples">Growth after t years ↓</a><a href="#doubling-problems">Doubling-time problems ↓</a><a href="#time-to-reach">How long until it reaches… ↓</a><a href="#growth-curve">Exponential &amp; logistic curves ↓</a><a href="#growth-models-heading">Formulas ↓</a></nav>
+<ToolAbout><p>Type in a word problem such as “a town has a population of 2,000 and grows at 2.5% every year: how long until it reaches 2,700?” or “a city doubles its size every 21 years” and get the answer with every step. The solver finds the population after t years with N = N₀(1 + r)^t, the years needed to reach a target with t = ln(N ÷ N₀) ÷ ln(1 + r), the doubling time, and the growth rate between two counts. Further down, a second calculator draws exponential and logistic growth curves. It is for algebra, biology and environmental science students, and for teachers who want checked answers.</p></ToolAbout>
 <section id="word-problems" aria-labelledby="word-problems-heading">
-<div class="section-heading"><div><div class="eyebrow">Solve for population, time, doubling or rate</div><h2 id="word-problems-heading">Population growth word-problem solver</h2><p>Pick the question your problem asks: how long until the population reaches a number, what it will be after t years, how long it takes to double, what it will be if it doubles every so many years, or what growth rate turns one count into another. Percentages compound once a year; the continuous-rate answer is shown alongside.</p></div></div>
+<div class="section-heading"><h2 id="word-problems-heading">Population growth word-problem solver</h2><p>Pick the question your problem asks: how long until the population reaches a number, what it will be after t years, how long it takes to double, what it will be if it doubles every so many years, or what growth rate turns one count into another. Percentages compound once a year; the continuous-rate answer is shown alongside.</p></div>
 {solver && <Exploration tool={solver}/>}
 </section>
 <AdSlot type="rectangle" />
 <WorkedExamples items={compound} title="Compound growth problems: the population after t years" formula="N = N₀(1 + r)^t" intro="A population that grows by a fixed percentage every year is multiplied by 1 + r each year, with r written as a decimal (3% is 0.03). Raise that to the number of years and multiply by the starting population."/>
-<WorkedExamples id="doubling-problems" items={doublingProblems} title="Doubling-time problems" formula="N = N₀ × 2^(t ÷ T₂)   ·   T₂ = ln 2 ÷ ln(1 + r) ≈ 70 ÷ (rate in %)" intro="If a problem tells you how often the population doubles, count the doublings and multiply by 2 that many times. If it asks how long doubling takes, divide ln 2 by the growth rate, or use the rule of 70 for a quick estimate."/>
+<WorkedExamples id="doubling-problems" items={doublingProblems} title="Doubling-time problems" formula={['N = N₀ × 2^(t ÷ T₂)', 'T₂ = ln 2 ÷ ln(1 + r) ≈ 70 ÷ (rate in %)']} intro="If a problem tells you how often the population doubles, count the doublings and multiply by 2 that many times. If it asks how long doubling takes, divide ln 2 by the growth rate, or use the rule of 70 for a quick estimate."/>
 <WorkedExamples id="time-to-reach" items={reach} title="How long until the population reaches a target?" formula="t = ln(N ÷ N₀) ÷ ln(1 + r)" intro="Divide the target by the starting population, then use logarithms to bring the exponent t down. Round only at the end, to the nearest year or tenth of a year as the question asks."/>
-<WorkedExamples id="growth-rate-problems" items={rates} title="Finding the growth rate" formula="r = (births − deaths) ÷ N   ·   1 + r = (N ÷ N₀)^(1/t)" intro="Work out a per capita rate from births and deaths in one year, or an average yearly rate from two counts taken t years apart."/>
+<WorkedExamples id="growth-rate-problems" items={rates} title="Finding the growth rate" formula={['r = (births − deaths) ÷ N', '1 + r = (N ÷ N₀)^(1/t)']} intro="Work out a per capita rate from births and deaths in one year, or an average yearly rate from two counts taken t years apart."/>
 <section id="growth-curve" aria-labelledby="growth-curve-heading">
-<div class="section-heading"><div><div class="eyebrow">Ecology models</div><h2 id="growth-curve-heading">Exponential and logistic growth curve calculator</h2><p>Enter a starting population N₀, a per capita growth rate r and, for logistic growth, a carrying capacity K. The calculator draws the J-shaped or S-shaped curve and gives the population at any time t with N = N₀e^(rt) or the logistic equation.</p></div></div>
+<div class="section-heading"><h2 id="growth-curve-heading">Exponential and logistic growth curve calculator</h2><p>Enter a starting population N₀, a per capita growth rate r and, for logistic growth, a carrying capacity K. The calculator draws the J-shaped or S-shaped curve and gives the population at any time t with N = N₀e^(rt) or the logistic equation.</p></div>
 <PopulationGrowth/>
 </section>
-<ClassroomStrip/>
 <AdSlot type="rectangle" />
 <section class="explanation" aria-labelledby="growth-models-heading">
   <h2 id="growth-models-heading">Exponential vs logistic growth at a glance</h2>
@@ -101,37 +107,32 @@ const rates = [
   <h3>Carrying capacity in the real world</h3>
   <p>K is set by whatever runs out first: food, nesting sites, water, or the reach of predators and disease. Sheep introduced to Tasmania in the early 1800s followed a textbook S-curve, leveling off near 1.7 million by the 1850s. Populations can also overshoot: 25 reindeer released on St. Paul Island, Alaska, in 1911 grew to about 2,000 by 1938, stripped the lichen they depended on, and crashed to 8 animals by 1950. K is not a fixed number either; it moves with the seasons, rainfall and the arrival of competitors, which is why real curves wobble around the smooth line this calculator draws.</p>
 </section>
-<div class="related"><a href="/learn/population-growth/">Exponential vs logistic growth explained ↗</a><a href="/learn/energy-flow-in-ecosystems/">Energy flow and food chains explained ↗</a><a href="/practice/">Practice ecology questions ↗</a></div>
+<div class="related"><a href="/learn/population-growth/">Exponential vs logistic growth explained</a><a href="/learn/energy-flow-in-ecosystems/">Energy flow and food chains explained</a><a href="/practice/">Practice ecology questions</a></div>
 <RelatedTools/>
 <Faq items={faqs['population-growth-calculator']} title="Population growth questions"/>
 </Layout>
 <style>
-.doubling-answer{margin:8px 0 34px}
-.doubling-terms{padding-left:22px;margin:0 0 20px;display:grid;gap:4px}
-.doubling-terms li{font-size:15px;line-height:1.65;color:var(--muted)}
-.doubling-terms strong{color:var(--ink)}
-.doubling-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.doubling-quick{display:block;padding:24px 26px;border:1px solid var(--line);border-radius:16px;background:#fff;min-width:0}
-.doubling-quick h3{font-size:18px;margin:0 0 4px}
-.doubling-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 4px}
-.doubling-fields label{display:flex;flex-direction:column;gap:6px;min-width:0}
-.doubling-fields input{width:100%;min-width:0;border:1px solid #b8cdbd;border-radius:8px;padding:10px;font-size:16px}
-.doubling-results{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0 0;display:grid}
-.doubling-results strong{display:block;overflow-wrap:anywhere}
-.doubling-steps{padding-left:20px;margin:14px 0 0;display:grid;gap:6px}
-.doubling-steps li{font-size:15px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
-.doubling-more{font-size:15px;line-height:1.7;color:var(--muted);margin:18px 0 0}
-@media(max-width:800px){.doubling-grid{grid-template-columns:1fr}}
-@media(max-width:520px){.doubling-fields,.doubling-results{grid-template-columns:1fr}.doubling-quick{padding:20px}}
+.doubling-quick .controls h2{font-size:22px;margin-bottom:4px}
+.doubling-quick .controls p{font-size:17px;line-height:1.35}
+.doubling-quick .graph :global(svg){max-height:320px}
+.doubling-steps{grid-column:1/-1;margin:0;padding:14px 20px 16px 44px;border-top:1px solid var(--edge)}
+.doubling-steps :global(li){margin:2px 0;overflow-wrap:anywhere}
+.doubling-steps :global(li)::marker{color:var(--violet);font-weight:700}
+.doubling-text{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px 64px;align-items:start;margin-top:36px}
+.doubling-text .explanation{margin:0}
+.doubling-text .worked-card{padding:20px 24px 22px;background:var(--field)}
+@media(max-width:900px){.doubling-text{grid-template-columns:1fr}}
 </style>
 <script>
 import { doublingSolution } from '../lib/population.mjs';
 import { fmt } from '../lib/format.mjs';
+import { doublingChart } from '../lib/doubling-chart.mjs';
 // Quick doubling form: the page already shows the 700,000 / 41 / 123 answer; this recalculates as the numbers change.
 class DoublingQuick extends HTMLElement {
   connectedCallback() {
     const input = (key: string) => this.querySelector<HTMLInputElement>(`[data-dq="${key}"]`)!;
     const out = (key: string) => this.querySelector<HTMLElement>(`[data-dq-out="${key}"]`)!;
+    const phone = matchMedia('(max-width:560px)');
     const update = () => {
       const [n0, td, t] = ['n0', 'td', 't'].map(k => input(k).value === '' ? NaN : Number(input(k).value));
       const error = this.querySelector<HTMLElement>('[data-dq-error]')!;
@@ -140,6 +141,9 @@ class DoublingQuick extends HTMLElement {
         out('doublings').textContent = fmt(r.doublings, 4);
         out('factor').textContent = `${fmt(r.factor, 4)}×`;
         out('n').textContent = r.text;
+        const svg = this.querySelector('[data-dq-chart] svg')!;
+        svg.setAttribute('viewBox', phone.matches ? '0 0 400 300' : '0 0 720 300');
+        svg.innerHTML = doublingChart(n0, td, t, phone.matches);
         this.querySelector('[data-dq-steps]')!.replaceChildren(...r.steps.map(s => { const li = document.createElement('li'); li.textContent = s; return li; }));
         error.textContent = '';
       } catch (e) {
@@ -147,6 +151,8 @@ class DoublingQuick extends HTMLElement {
       }
     };
     this.querySelectorAll('input').forEach(i => i.addEventListener('input', update));
+    phone.addEventListener('change', update);
+    if (phone.matches) update();
   }
 }
 customElements.define('doubling-quick', DoublingQuick);

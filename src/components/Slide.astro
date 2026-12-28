@@ -1,0 +1,7 @@
+---
+// A tool as a microscope slide: a frosted end with its name and a coverslip over its stained specimen. Only for choosing a tool.
+import { specimen } from '../lib/specimens.mjs';
+import { frostFor } from '../lib/tray.mjs';
+const { href, name } = Astro.props;
+---
+<a class:list={['slide', `frost-${frostFor(href)}`]} href={href}><span class="slide-label">{name}</span><span class="slide-glass"><span class="slide-cover"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" set:html={specimen(href)}/></span></span></a>

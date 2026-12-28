@@ -25,18 +25,18 @@ export const definition = {
   h1: 'Water potential calculator: Ψ = Ψs + Ψp and Ψs = −iCRT',
   intro: 'This calculator works out solute potential with Ψs = −iCRT and total water potential with Ψ = Ψs + Ψp. Enter the ionization constant i (1 for sucrose, 2 for NaCl), the molar concentration C, the temperature in °C and the pressure potential; it converts the temperature to kelvin, uses R = 0.00831 L·MPa/(mol·K), and gives the answer in megapascals and in bars. Switch to “Compare two cells” to see which way water moves by osmosis. It is for AP Biology and plant biology students, and for teachers running osmosis labs.',
   keywords: 'water potential calculator solute potential pressure potential osmosis icrt megapascals turgor plasmolysis',
-  meta: 'Ψ = Ψs + Ψp · compare cells',
+  meta: 'Ψ = Ψs + Ψp, compare cells',
   fields: [
-    { key: 'i', label: 'Ionization constant i', unit: '1 sucrose · 2 NaCl · 3 CaCl₂', value: 1, min: 1, max: 10, step: 'any' },
+    { key: 'i', label: 'Ionization constant i', unit: '1 for sucrose, 2 for NaCl, 3 for CaCl₂', value: 1, min: 1, max: 10, step: 'any' },
     { key: 'c', label: 'Molar concentration C', unit: 'mol/L', value: 0.1, min: 0, max: 10, step: 'any' },
     { key: 't', label: 'Temperature', unit: '°C', value: 25, min: -20, max: 120, step: 'any' },
     { key: 'p', label: 'Pressure potential Ψp', unit: 'MPa', value: 0, min: -5, max: 5, step: 'any' },
-    { key: 'iA', label: 'Cell A · ionization constant i', unit: '', value: 1, min: 1, max: 10, step: 'any' },
-    { key: 'cA', label: 'Cell A · concentration', unit: 'mol/L', value: 0.3, min: 0, max: 10, step: 'any' },
-    { key: 'pA', label: 'Cell A · pressure potential Ψp', unit: 'MPa', value: 0.5, min: -5, max: 5, step: 'any' },
-    { key: 'iB', label: 'Cell B · ionization constant i', unit: '', value: 2, min: 1, max: 10, step: 'any' },
-    { key: 'cB', label: 'Cell B · concentration', unit: 'mol/L', value: 0.5, min: 0, max: 10, step: 'any' },
-    { key: 'pB', label: 'Cell B · pressure potential Ψp', unit: 'MPa', value: 0, min: -5, max: 5, step: 'any' },
+    { key: 'iA', label: 'Cell A: ionization constant i', unit: '', value: 1, min: 1, max: 10, step: 'any' },
+    { key: 'cA', label: 'Cell A: concentration', unit: 'mol/L', value: 0.3, min: 0, max: 10, step: 'any' },
+    { key: 'pA', label: 'Cell A: pressure potential Ψp', unit: 'MPa', value: 0.5, min: -5, max: 5, step: 'any' },
+    { key: 'iB', label: 'Cell B: ionization constant i', unit: '', value: 2, min: 1, max: 10, step: 'any' },
+    { key: 'cB', label: 'Cell B: concentration', unit: 'mol/L', value: 0.5, min: 0, max: 10, step: 'any' },
+    { key: 'pB', label: 'Cell B: pressure potential Ψp', unit: 'MPa', value: 0, min: -5, max: 5, step: 'any' },
   ],
   modes: [['single', 'Single solution'], ['compare', 'Compare two cells']],
   fieldsByMode: { single: ['i', 'c', 't', 'p'], compare: ['t', 'iA', 'cA', 'pA', 'iB', 'cB', 'pB'] },
@@ -51,7 +51,9 @@ export const definition = {
   formula: 'Ψ = Ψs + Ψp · Ψs = −iCRT · R = 0.00831 L·MPa/(mol·K) · T in kelvin',
   note: 'Pure water at atmospheric pressure has Ψ = 0 MPa; dissolved solutes always make Ψs negative. Water moves by osmosis from higher to lower water potential. Enter i = 1 for sugars, 2 for NaCl, 3 for CaCl₂ (complete dissociation assumed).',
   lesson: 'cell-transport',
-  caption: 'Dot density and shading show solute concentration · the arrow shows net water movement toward the lower water potential',
+  caption: 'Dot density and shading show solute concentration; the arrow shows net water movement toward the lower water potential',
+  view: '52 14 616 492',
+  narrowView: '0 14 392 490',
   diagramLabel: 'Diagram of one or two cells shaded by solute concentration with an arrow showing the direction of net water movement and water potential values in megapascals',
   controlsTitle: 'Your solutions',
   explanationTitle: 'How the calculation works',
@@ -82,7 +84,7 @@ export function explore(values, mode = 'single') {
       `${showS(s, T)}, which is ${mpa(s.psiS * 10)} bar (1 MPa = 10 bar; AP Biology uses R = 0.0831 L·bar/mol·K to get bars directly). ${s.c === 0 ? 'Pure water has no solute, so Ψs = 0.' : 'Dissolved particles lower the free energy of water, so Ψs is always negative; more particles (higher i × C) make it more negative.'}`,
       `Ψ = Ψs + Ψp = ${mpa(s.psiS)} + (${mpa(s.p)}) = ${mpa(s.psi)} MPa.`,
       s.psi < -5e-4
-        ? `Pure water in an open container has Ψ = 0 MPa. Because ${mpa(s.psi)} MPa is lower, water would move by osmosis from pure water into this solution — or into a cell with these values, which would swell (an animal cell) or become turgid (a plant cell, whose wall pushes back and raises Ψp).`
+        ? `Pure water in an open container has Ψ = 0 MPa. Because ${mpa(s.psi)} MPa is lower, water would move by osmosis from pure water into this solution, or into a cell with these values, which would swell (an animal cell) or become turgid (a plant cell, whose wall pushes back and raises Ψp).`
         : s.psi > 5e-4
           ? `Ψ = ${mpa(s.psi)} MPa is higher than pure water (0 MPa): pressure is pushing water out faster than the solutes attract it, so water would leave this cell into pure water until Ψ falls to 0.`
           : 'Ψ = 0 MPa, the same as pure water: there is no net water movement. In a plant cell this is full turgor, where the wall pressure exactly balances the solute potential.',
@@ -95,12 +97,12 @@ export function explore(values, mode = 'single') {
     const direction = tie ? 'none' : a.psi > b.psi ? 'A→B' : 'B→A';
     const movement = tie ? 'None (equilibrium)' : direction === 'A→B' ? 'Cell A → cell B' : 'Cell B → cell A';
     const metrics = [
-      { label: 'Ψ · cell A', value: `${mpa(a.psi)} MPa` },
-      { label: 'Ψ · cell B', value: `${mpa(b.psi)} MPa` },
+      { label: 'Ψ, cell A', value: `${mpa(a.psi)} MPa` },
+      { label: 'Ψ, cell B', value: `${mpa(b.psi)} MPa` },
       { label: 'Net water movement', value: movement },
       { label: 'Difference in Ψ', value: `${num(diff)} MPa` },
-      { label: 'Ψs · cell A', value: `${mpa(a.psiS)} MPa` },
-      { label: 'Ψs · cell B', value: `${mpa(b.psiS)} MPa` },
+      { label: 'Ψs, cell A', value: `${mpa(a.psiS)} MPa` },
+      { label: 'Ψs, cell B', value: `${mpa(b.psiS)} MPa` },
     ];
     const steps = [
       tempStep,
@@ -121,56 +123,67 @@ const dots = (cx, cy, rx, ry, count) => {
   const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   for (let k = 0; k < count; k++) {
     const a = rnd() * 2 * Math.PI, r = Math.sqrt(rnd()) * 0.86;
-    out += circle(r1(cx + r * rx * Math.cos(a)), r1(cy + r * ry * Math.sin(a)), 3, { fill: palette.plum, stroke: 'none', width: 0, opacity: 0.85 });
+    out += circle(r1(cx + r * rx * Math.cos(a)), r1(cy + r * ry * Math.sin(a)), 3, { fill: palette.violetDark, stroke: 'none', width: 0 });
   }
   return out;
 };
 
 const cellArt = (cx, cy, s) => {
   const wallW = 220, wallH = 170, shade = r1(0.12 + 0.75 * Math.min(1, s.osm / 1.2));
-  let out = rect(cx - wallW / 2, cy - wallH / 2, wallW, wallH, { fill: palette.mint, stroke: s.p > 0 ? palette.leafDark : palette.leafLight, width: s.p > 0 ? 5 : 3, rx: 30, opacity: 0.6 });
+  let out = rect(cx - wallW / 2, cy - wallH / 2, wallW, wallH, { fill: palette.greenWash, stroke: palette.green, width: s.p > 0 ? 11 : 6, rx: 30 });
   const rx = s.p > 0 ? 98 : 84, ry = s.p > 0 ? 72 : 60;
-  out += ellipse(cx, cy, rx, ry, { fill: palette.sky, stroke: palette.ink, width: 2, opacity: shade });
-  out += ellipse(cx, cy, rx, ry, { fill: 'none', stroke: palette.ink, width: 2 });
+  out += ellipse(cx, cy, rx, ry, { fill: palette.white, stroke: 'none', width: 0 }) + ellipse(cx, cy, rx, ry, { fill: palette.pink, stroke: 'none', width: 0, opacity: shade });
+  out += ellipse(cx, cy, rx, ry, { fill: 'none', stroke: palette.pinkDark, width: 2.5 });
   out += dots(cx, cy, rx, ry, Math.round(Math.min(70, s.osm * 45)));
-  // A white pill keeps the label legible at any shade: a dilute cell's ellipse is nearly transparent over the mint wall.
+  // A white pill keeps the label legible at any shade: a dilute cell's ellipse is nearly transparent over the wall.
   const label = `Ψ = ${mpa(s.psi)} MPa`, lw = r1(label.length * 8.2 + 18);
-  out += rect(r1(cx - lw / 2), cy - 11, lw, 24, { fill: palette.white, stroke: 'none', width: 0, rx: 12, opacity: 0.9 });
+  out += rect(r1(cx - lw / 2), cy - 11, lw, 24, { fill: palette.white, stroke: 'none', width: 0, rx: 3 });
   out += text(cx, cy + 6, label, { size: 14, weight: 700, color: palette.ink });
   return out;
 };
 
-const caption = (cx, y, s) => text(cx, y, s.name, { size: 13, weight: 700, color: palette.ink })
-  + text(cx, y + 20, `i = ${num(s.i)} · C = ${num(s.c)} mol/L`, { size: 12 })
-  + text(cx, y + 40, `Ψs = ${mpa(s.psiS)} · Ψp = ${mpa(s.p)} MPa`, { size: 12, color: palette.ink })
-  + text(cx, y + 62, `Ψ = ${mpa(s.psi)} MPa`, { size: 14, weight: 700, color: palette.leafDark });
+const caption = (cx, y, s, stacked = false) => text(cx, y, s.name, { size: 13, weight: 700, color: palette.ink })
+  + text(cx, y + 20, `i = ${num(s.i)}, C = ${num(s.c)} mol/L`, { size: 12 })
+  + text(cx, y + 40, stacked ? `Ψs = ${mpa(s.psiS)}, Ψp = ${mpa(s.p)}` : `Ψs = ${mpa(s.psiS)}, Ψp = ${mpa(s.p)} MPa`, { size: 12, color: palette.ink })
+  + text(cx, y + 62, `Ψ = ${mpa(s.psi)} MPa`, { size: 14, weight: 700, color: palette.violetDark });
 
-export function diagram(m) {
+export function diagram(m, narrow = false) {
   let out = '';
   if (m.mode === 'single') {
-    const s = m.cells[0], cx = 360, cy = 240;
-    out += rect(60, 80, 600, 320, { fill: palette.skyLight, stroke: palette.sky, width: 2, rx: 18, opacity: 0.45 });
+    const s = m.cells[0], cx = narrow ? 196 : 360, cy = 240, pool = narrow ? 188 : 300;
+    out += rect(cx - pool, 80, pool * 2, 320, { fill: palette.waterPale, stroke: 'none', width: 0 });
     out += text(cx, 40, 'A cell bathed in pure water (Ψ = 0 MPa)', { size: 15, weight: 700, color: palette.ink });
-    out += text(cx, 62, `Solution inside: ${num(s.c)} mol/L · i = ${num(s.i)} · ${num(m.T)} K`, { size: 12 });
-    out += text(120, 104, 'Pure water · Ψ = 0 MPa', { size: 12, anchor: 'start', color: palette.sky, weight: 600 });
+    out += text(cx, 62, `Solution inside: ${num(s.c)} mol/L, i = ${num(s.i)}, ${num(m.T)} K`, { size: 12 });
+    out += text(cx - pool + 16, 104, 'Pure water, Ψ = 0 MPa', { size: 12, anchor: 'start', color: palette.water, weight: 600 });
     out += cellArt(cx, cy, s);
-    const arrows = m.direction === 'in' ? [[110, cy, 235, cy], [610, cy, 485, cy]] : m.direction === 'out' ? [[235, cy, 110, cy], [485, cy, 610, cy]] : [];
-    arrows.forEach(([x1, y1, x2, y2]) => out += arrow(x1, y1, x2, y2, { color: palette.coral, width: 3 }));
-    out += text(cx, 372, m.direction === 'in' ? `Net water movement: into the cell (Ψ inside ${mpa(s.psi)} &lt; 0 outside)` : m.direction === 'out' ? `Net water movement: out of the cell (Ψ inside ${mpa(s.psi)} &gt; 0 outside)` : 'No net water movement: Ψ inside = Ψ outside = 0', { size: 13, weight: 600, color: palette.coralDark });
+    const arrows = m.direction === 'in' ? [[cx - pool + 16, cy, cx - 122, cy], [cx + pool - 16, cy, cx + 122, cy]] : m.direction === 'out' ? [[cx - 122, cy, cx - pool + 16, cy], [cx + 122, cy, cx + pool - 16, cy]] : [];
+    arrows.forEach(([x1, y1, x2, y2]) => out += arrow(x1, y1, x2, y2, { color: palette.water, width: 3 }));
+    out += text(cx, 372, m.direction === 'in' ? narrow ? 'Net water movement: into the cell' : `Net water movement: into the cell (Ψ inside ${mpa(s.psi)} &lt; 0 outside)` : m.direction === 'out' ? narrow ? 'Net water movement: out of the cell' : `Net water movement: out of the cell (Ψ inside ${mpa(s.psi)} &gt; 0 outside)` : narrow ? 'No net water movement' : 'No net water movement: Ψ inside = Ψ outside = 0', { size: 13, weight: 600, color: palette.water });
     out += caption(cx, 428, { ...s, name: s.c === 0 ? 'Pure water inside' : 'Solution inside the cell' });
     return out;
   }
-  const [a, b] = m.cells, ax = 190, bx = 530, cy = 230;
+  const [a, b] = m.cells;
+  if (narrow) { // one cell above the other, each with its values beside it
+    const cx = 116, tx = 312, ya = 158, yb = 392, mid = (ya + yb) / 2;
+    out += text(196, 34, 'Water moves toward the lower Ψ', { size: 15, weight: 700, color: palette.ink });
+    out += cellArt(cx, ya, a) + cellArt(cx, yb, b) + caption(tx, ya - 28, a, true) + caption(tx, yb - 28, b, true);
+    if (m.direction === 'A→B') out += arrow(cx, mid - 24, cx, mid + 24, { color: palette.water, width: 4 });
+    else if (m.direction === 'B→A') out += arrow(cx, mid + 24, cx, mid - 24, { color: palette.water, width: 4 });
+    else out += line(cx, mid - 24, cx, mid + 24, { color: palette.muted, width: 3, dash: '6 6' });
+    out += text(cx + 18, mid + 5, m.direction === 'none' ? 'equilibrium, ΔΨ = 0' : `net water, ΔΨ = ${num(m.diff)} MPa`, { size: 12, weight: 600, color: palette.water, anchor: 'start' });
+    return out;
+  }
+  const ax = 190, bx = 530, cy = 230;
   out += text(360, 40, 'Water moves toward the lower water potential', { size: 15, weight: 700, color: palette.ink });
-  out += text(360, 62, `Both cells at ${num(m.T)} K · dot density shows solute concentration`, { size: 12 });
+  out += text(360, 62, `Both cells at ${num(m.T)} K. Dot density shows solute concentration`, { size: 12 });
   out += cellArt(ax, cy, a) + cellArt(bx, cy, b);
-  if (m.direction === 'A→B') out += arrow(310, cy, 410, cy, { color: palette.coral, width: 4 });
-  else if (m.direction === 'B→A') out += arrow(410, cy, 310, cy, { color: palette.coral, width: 4 });
+  if (m.direction === 'A→B') out += arrow(310, cy, 410, cy, { color: palette.water, width: 4 });
+  else if (m.direction === 'B→A') out += arrow(410, cy, 310, cy, { color: palette.water, width: 4 });
   else out += line(312, cy, 408, cy, { color: palette.muted, width: 3, dash: '6 6' }) + text(360, cy - 14, '⇌', { size: 20, color: palette.muted });
-  out += text(360, cy + 34, m.direction === 'none' ? 'equilibrium' : 'net water', { size: 12, weight: 600, color: palette.coralDark });
-  out += text(360, cy + 50, m.direction === 'none' ? 'ΔΨ = 0' : `ΔΨ = ${num(m.diff)} MPa`, { size: 12, weight: 600, color: palette.coralDark });
+  out += text(360, cy + 34, m.direction === 'none' ? 'equilibrium' : 'net water', { size: 12, weight: 600, color: palette.water });
+  out += text(360, cy + 50, m.direction === 'none' ? 'ΔΨ = 0' : `ΔΨ = ${num(m.diff)} MPa`, { size: 12, weight: 600, color: palette.water });
   out += caption(ax, 356, a) + caption(bx, 356, b);
-  out += text(360, 470, m.direction === 'A→B' ? 'Cell B gains water · cell A loses water' : m.direction === 'B→A' ? 'Cell A gains water · cell B loses water' : 'No net gain or loss on either side', { size: 13, weight: 600, color: palette.leafDark });
+  out += text(360, 470, m.direction === 'A→B' ? 'Cell B gains water, cell A loses water' : m.direction === 'B→A' ? 'Cell A gains water, cell B loses water' : 'No net gain or loss on either side', { size: 13, weight: 600, color: palette.violetDark });
   out += text(360, 492, 'Thick wall = positive pressure potential (turgor)', { size: 12 });
   return out;
 }

@@ -1,12 +1,28 @@
 ---
 import AdSlot from '../../components/AdSlot.astro';
-import DiagramThumb from '../../components/DiagramThumb.astro';
 import Layout from '../../layouts/Layout.astro';
 import { lessons } from '../../lib/lessons.mjs';
+import { noteSpecimen } from '../../lib/specimens.mjs';
 const paths = [
   { title: 'Start with the cell', blurb: 'Build from the smallest unit of life outward.', steps: [['/learn/cell-theory/', 'Cell theory'], ['/learn/prokaryotes-vs-eukaryotes/', 'Prokaryotes vs. eukaryotes'], ['/cells/', 'Tour the cell atlas'], ['/tools/cell-size/', 'Test why cells stay small']] },
   { title: 'Make sense of genetics', blurb: 'Follow information from a double helix to a cross.', steps: [['/learn/dna-structure/', 'DNA structure'], ['/learn/transcription-and-translation/', 'Transcription and translation'], ['/learn/mendelian-inheritance/', 'Mendelian inheritance'], ['/punnett-square-calculator/', 'Cross two parents in a Punnett square']] },
   { title: 'Explore the living world', blurb: 'From one population to a whole ecosystem.', steps: [['/learn/natural-selection/', 'Natural selection'], ['/learn/population-growth/', 'Population growth'], ['/learn/energy-flow-in-ecosystems/', 'Energy flow in ecosystems'], ['/tools/predator-prey/', 'Run a predator–prey simulation']] },
 ];
 ---
-<Layout title="Key Biology Concepts Explained: 16 Notes with Examples" section="Learn" schemaType="CollectionPage" breadcrumbs={[['Concept notes', '/learn/']]} description="Sixteen key biology concepts explained, from cell theory and DNA to genetics, enzymes and ecology, each with a worked example and a common mistake."><div class="intro"><div><div class="eyebrow">Concept notes</div><h1>Key biology concepts, explained with worked examples</h1><p>Sixteen connected biology concepts, from cell theory to energy pyramids. Each note states the key idea in one line, works a real example with numbers, and names the mistake most people make — then hands you a tool where you can see the idea move.</p></div></div><div class="path-grid">{paths.map(p => <section class="path-card"><h3>{p.title}</h3><p>{p.blurb}</p><ol>{p.steps.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ol></section>)}</div><AdSlot type="rectangle" /><div class="section-heading"><div><h2>Every concept, in one place</h2><p>Read them in order for a quick course, or jump straight to the idea you are revising.</p></div></div><div class="tool-grid">{lessons.map(l => <a class="tool-card" href={`/learn/${l.slug}/`}><div class="card-top"><span class="badge">CONCEPT NOTE</span><span class="card-arrow" aria-hidden="true">↗</span></div><div class="card-diagram"><DiagramThumb kind={l.slug}/></div><h3>{l.title}</h3><p>{l.subtitle}</p><div class="card-meta">Key idea · example · common mistake</div></a>)}</div><div class="learning-strip"><div><span class="strip-label">SMALL STEPS. REAL UNDERSTANDING.</span><h2>Read a note, then test it.</h2><p>Eight quick questions on cells, genetics, molecules, ecology, or physiology, each with an explanation.</p></div><a href="/practice/">Start a practice round <span aria-hidden="true">↗</span></a></div></Layout>
+<Layout title="Key Biology Concepts Explained: 16 Notes with Examples" section="Learn" schemaType="CollectionPage" breadcrumbs={[['Concept notes', '/learn/']]} description="Sixteen key biology concepts explained, from cell theory and DNA to genetics, enzymes and ecology, each with a worked example and a common mistake.">
+<div class="page-head"><h1>Key biology concepts, explained with worked examples</h1><p>Sixteen connected biology concepts, from cell theory to energy pyramids. Each note states the key idea in one line, works a real example with numbers, and names the mistake most people make. Then it hands you a tool where you can see the idea move.</p></div>
+<div class="section-heading"><h2>Every concept, in one place</h2><p>Read them in order for a quick course, or jump straight to the idea you are revising.</p></div>
+<ul class="note-list">{lessons.map(l => <li><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" set:html={noteSpecimen(l)}/><a href={`/learn/${l.slug}/`}>{l.title}</a><p>{l.subtitle}</p></li>)}</ul>
+<AdSlot type="rectangle" />
+<div class="section-heading"><h2>Three routes through the notes</h2></div>
+<div class="path-grid">{paths.map(p => <section class="path-card"><h3>{p.title}</h3><p>{p.blurb}</p><ol>{p.steps.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ol></section>)}</div>
+<div class="next-step"><div><h2>Read a note, then test it</h2><p>Eight quick questions on cells, genetics, molecules, ecology, or physiology, each with an explanation.</p></div><a class="primary-link" href="/practice/">Start a practice round</a></div></Layout>
+<style>
+.note-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px;margin:0;padding:0;list-style:none}
+.note-list li{position:relative;min-height:92px;padding:17px 0 14px 92px;border-top:1px solid var(--edge)}
+.note-list svg{position:absolute;left:1px;top:11px;width:70px;height:70px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #34206b55}
+.note-list a{color:var(--violet);font-size:25px;font-weight:800;line-height:1.15;letter-spacing:-.006em;text-decoration:none}
+.note-list a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.note-list p{max-width:56ch;margin:4px 0 0}
+@media(max-width:760px){.note-list{grid-template-columns:1fr}}
+</style>

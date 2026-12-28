@@ -27,16 +27,17 @@ function rng(seed) {
 }
 const randomQuat = rand => new THREE.Quaternion().setFromEuler(new THREE.Euler(rand() * TAU, rand() * TAU, rand() * TAU));
 
-// Colors follow the CellDiagram palette (C in CellDiagram.astro), tuned slightly for lighting.
+// Stain colors, as in the 2D diagram (cell-diagram.mjs), tuned for a lit model on a white field: the see-through skins
+// get a rim that is darker than the skin, so their outline shows against the white.
 export const PALETTE = {
-  membrane: '#2f8a5b', membraneRim: '#b9f0c9', cytoplasm: '#f6e7bd',
-  envelope: '#a678b8', nucleoplasm: '#ead9ef', pore: '#4a2357', chromatin: '#b98ac9', nucleolus: '#5b2f6b',
-  roughEr: '#4b86b4', erRibosome: '#1f3a2e', smoothEr: '#8dbbe0', ribosome: '#21392d',
-  golgi: '#fff3d6', golgiRim: '#356a94',
-  mitoOuter: '#f6c453', mitoInner: '#eaa23c', cristae: '#a9761c',
-  lysosome: '#ea8a5c', centriole: '#f2ead6',
-  wall: '#4caf6e', wallRim: '#d4f5c4', wallInner: '#8fcfa5', vacuole: '#4b86b4', vacuoleRim: '#d6ebfa',
-  chloroOuter: '#7fd09a', chloroInner: '#5aa877', grana: '#1f6b40',
+  membrane: '#ea7dab', membraneRim: '#a92f63', cytoplasm: '#f7bfd8',
+  envelope: '#8568c4', nucleoplasm: '#ded5f2', pore: '#34206b', chromatin: '#6a4bb3', nucleolus: '#34206b',
+  roughEr: '#6f83d6', erRibosome: '#2a1a57', smoothEr: '#a9baf0', ribosome: '#34206b',
+  golgi: '#fbd3e4', golgiRim: '#a92f63',
+  mitoOuter: '#e0568f', mitoInner: '#f29cc0', cristae: '#a92f63',
+  lysosome: '#e8694a', centriole: '#c9c2d6',
+  wall: '#3fa89e', wallRim: '#0b7f78', wallInner: '#9fd3cd', vacuole: '#7fb2e6', vacuoleRim: '#4f86bd',
+  chloroOuter: '#37a99c', chloroInner: '#9fd3cd', grana: '#0b7f78',
 };
 
 // ---- materials -------------------------------------------------------------------------------------------------
@@ -237,7 +238,7 @@ function buildMembrane(part, map, clipPlanes, { lift, glassOpts, color = PALETTE
 }
 function buildCytoplasm(part, map, clipPlanes, { lift, inset }) {
   // Seen from inside: the far wall of the cell, tinted like cytoplasm, sits behind the organelles.
-  const m = glass(PALETTE.cytoplasm, '#fff8e8', { min: 0.42, max: 0.62, rimMix: 0.2, power: 1.5, side: THREE.BackSide });
+  const m = glass(PALETTE.cytoplasm, '#fbe1ee', { min: 0.42, max: 0.62, rimMix: 0.2, power: 1.5, side: THREE.BackSide });
   m.clippingPlanes = clipPlanes;
   m.clipIntersection = true;
   part.materials.push(m);
@@ -499,18 +500,18 @@ function buildChloroplasts(part, transforms, { dir, dist, spread }) {
   stacks.forEach(([x, z], i) => {
     const r = Math.hypot(x, z), room = (H - 0.16) * Math.sqrt(Math.max(0, 1 - (r / (R - 0.12)) ** 2));
     const n = Math.max(2, Math.min(6, Math.floor((room * 2) / 0.12)));
-    for (let k = 0; k < n; k++) grana.push(paint(disc.clone().translate(x, (k - (n - 1) / 2) * 0.12, z), PALETTE.grana));
+    for (let k = 0; k < n; k++) grana.push(disc.clone().translate(x, (k - (n - 1) / 2) * 0.12, z));
     if (i > 0) {
       // stroma lamellae: thin membranes linking each stack to the central one
       const len = r, lam = new THREE.BoxGeometry(len, 0.025, 0.1).translate(len / 2, 0, 0);
       lam.rotateY(-Math.atan2(z, x));
-      grana.push(paint(lam, '#2f8a5b'));
+      grana.push(lam);
     }
   });
   const set = new InstancedSet(transforms);
   const outerM = solid(PALETTE.chloroOuter, { roughness: 0.45, side: THREE.DoubleSide });
   const innerM = solid(PALETTE.chloroInner, { roughness: 0.6, side: THREE.DoubleSide });
-  const granaM = solid('#ffffff', { vertexColors: true, roughness: 0.55 });
+  const granaM = solid(PALETTE.grana, { roughness: 0.55 });
   part.materials.push(outerM, innerM, granaM);
   part.group.add(set.mesh(outerG, outerM), set.mesh(innerG, innerM), set.mesh(merge(grana), granaM));
   part.sets.push(set);

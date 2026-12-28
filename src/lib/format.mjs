@@ -9,9 +9,14 @@ export const wholeNumbers = values => { if (values.some(n => !Number.isInteger(n
 export const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; };
 /** Reduce a list of counts to a simplified ratio string, e.g. [9,3,3,1] -> "9 : 3 : 3 : 1". */
 export const ratio = counts => { const g = counts.reduce((acc, n) => gcd(acc, n), 0) || 1; return counts.map(n => n / g).join(' : '); };
-// Diagram colors shared by every SVG so the site reads as one system.
+// Diagram colors shared by every SVG. They are the stains of the site's artwork and each keeps one meaning where the
+// subject allows it: violet (hematoxylin) for nuclei and DNA and for the main series of a chart, pink (eosin) for
+// cytoplasm and protein, green (fast green) for plants and energy, red (safranin) for alerts, limits and recessives.
 export const palette = {
-  ink: '#173226', muted: '#5b6b62', leaf: '#2f8a5b', leafDark: '#226b45', leafLight: '#8fcfa5',
-  coral: '#e2703a', coralDark: '#c9582a', sun: '#f6c453', sky: '#4b86b4', skyLight: '#a9c6de',
-  plum: '#7b4b8a', line: '#d9e2da', grid: '#dfe8e0', mint: '#e6f2e8', cream: '#fff3d6', paper: '#fffdf7', white: '#ffffff',
+  ink: '#1f1f1f', muted: '#595560', line: '#d3cae2', grid: '#e9e4f1', white: '#ffffff',
+  violet: '#5b3fa3', violetDark: '#34206b', violetPale: '#b9abdd', violetWash: '#ede8f7',
+  pink: '#e0568f', pinkDark: '#a92f63', pinkWash: '#fbe1ee',
+  green: '#0b7f78', greenDark: '#086059', greenPale: '#9fd3cd', greenWash: '#dcefed',
+  red: '#c21f3a', redDark: '#a3142d', redWash: '#fbe3e6',
+  water: '#2a639c', waterPale: '#e2edf8',
 };

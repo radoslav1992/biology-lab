@@ -1,0 +1,9 @@
+---
+// Top of every tool page: the page's H1 (slot) with the two teacher actions beside it, so the tool itself starts straight below.
+// href is the tool whose printable activity to offer; it defaults to the current page. The "actions" slot adds a link of the page's own.
+import ClassroomShare from './ClassroomShare.astro';
+import { activityFor } from '../lib/activities.mjs';
+const { href = Astro.url.pathname } = Astro.props;
+const act = activityFor(href);
+---
+<div class="tool-head"><div><slot/></div><div class="tool-actions" role="group" aria-label="For teachers">{act && <a href={act.path}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 8V3h10v5M7 17H3.5V8.5h17V17H17"/><path d="M7 14h10v7H7z"/></svg>Print the activity</a>}<slot name="actions"/><ClassroomShare/></div></div>

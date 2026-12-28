@@ -1,0 +1,7 @@
+---
+// A tool's or lesson's formula. Its data holds related formulas in one string separated by " · "; each is shown on its own.
+const { text } = Astro.props;
+// The font has subscript digits but no subscript n or plus, so a run like ₙ₊₁ is set as a real subscript.
+const plain = { 'ₙ': 'n', '₊': '+', ...Object.fromEntries([...'₀₁₂₃₄₅₆₇₈₉'].map((c, i) => [c, String(i)])) };
+---
+<div class="formula-row">{text.split(/\s+·\s+/).map(part => <div class="formula">{part.split(/([₀-₉₊]*ₙ[₀-₉₊ₙ]*)/).map((run, i) => (i % 2 ? <sub>{[...run].map(c => plain[c] ?? c).join('')}</sub> : run))}</div>)}</div>

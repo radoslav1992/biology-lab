@@ -10,63 +10,59 @@ const HIGHLIGHT = highlight && organelles[highlight] ? highlight : undefined;
 const KIND = cellTypes[kind] ? kind : 'animal';
 
 const views = (interactive ? ['animal', 'plant'] : [KIND]).map(k => ({ kind: k, ...cellTypes[k], ...drawCell(k, { highlight: HIGHLIGHT }) }));
-const current = cellTypes[KIND];
 const spotlight = HIGHLIGHT ? organelles[HIGHLIGHT] : null;
 const svgLabel = v => `Labeled diagram of ${v.title.toLowerCase()} with numbered organelles${spotlight ? `, highlighting the ${spotlight.title.toLowerCase()}` : ''}`;
 ---
 {poster && views.map(v => <div class="cell-poster" data-cell={v.kind} hidden={v.kind !== KIND}><svg viewBox="0 0 720 460" role="group" aria-label={svgLabel(v)} set:html={v.svg}/></div>)}
 {!poster && <cell-lab data-kind={KIND} data-highlight={HIGHLIGHT} data-interactive={interactive ? 'true' : undefined}>
 <div class="workbench">
+  {interactive && <div class="tabs cell-toggle" role="group" aria-label="Cell type">{views.map(v => <button type="button" class:list={['tab', { active: v.kind === KIND }]} data-kind-toggle={v.kind} aria-pressed={v.kind === KIND}>{v.title}</button>)}</div>}
   <div class="canvas-pane">
-    <div class="canvas-top">
-      <span class="canvas-title"><span aria-hidden="true">◉</span> <span data-kind-title>{current.title}</span> <span class="badge">{spotlight ? 'SPOTLIGHT' : 'INTERACTIVE'}</span></span>
-      {interactive ? <div class="pills cell-toggle" role="group" aria-label="Cell type">{views.map(v => <button type="button" class:list={['pill', { selected: v.kind === KIND }]} data-kind-toggle={v.kind} aria-pressed={v.kind === KIND}>{v.title}</button>)}</div> : <span class="canvas-hint">Click any organelle to open its page</span>}
-    </div>
     {interactive && <noscript><style is:inline>cell-lab [data-cell][hidden],cell-lab [data-key][hidden],cell-lab [data-describe][hidden]{display:block!important}cell-lab .cell-toggle{display:none}</style>JavaScript is off, so the animal cell and the plant cell are both shown below; the toggle needs scripting. Every numbered organelle is still a link.</noscript>}
     {views.map(v => <div class="graph cell-stage" data-cell={v.kind} hidden={v.kind !== KIND}><svg viewBox="0 0 720 460" role="group" aria-label={svgLabel(v)} set:html={v.svg}/></div>)}
-    <div class="graph-caption"><div class="legend"><span>Numbers match the key below</span>{spotlight && <span class="orange">Coral outline: {spotlight.title.toLowerCase()}</span>}</div><span>Not to scale: organelles are enlarged for clarity</span></div>
+    <div class="graph-caption"><div class="cell-notes"><span>{spotlight ? 'Click any organelle to open its page' : 'Numbers match the key below'}</span>{spotlight && <span class="cell-marked">Red outline: {spotlight.title.toLowerCase()}</span>}</div><span>Not to scale: organelles are enlarged for clarity</span></div>
     {views.map(v => <ol class="cell-key" data-key={v.kind} hidden={v.kind !== KIND} aria-label={`${v.title} key`}>{v.items.map(item => <li>{item.slug ? <a href={`/cells/${item.slug}/`} data-key-item={item.slug} class:list={{ 'is-current': item.slug === HIGHLIGHT }} aria-current={item.slug === HIGHLIGHT ? 'page' : undefined}><span class="cell-num" style={`border-color:${item.color}`}>{item.n}</span><span class="cell-key-text"><strong>{item.name}</strong><small>{item.note}</small></span></a> : <span class="cell-key-extra"><span class="cell-num" style={`border-color:${item.color}`}>{item.n}</span><span class="cell-key-text"><strong>{item.name}</strong><small>{item.note}</small></span></span>}</li>)}</ol>)}
   </div>
   <div class="controls">
-    {views.map(v => <div data-describe={v.kind} hidden={v.kind !== KIND}><h3>{v.title}: what you are looking at</h3><p class="small-note cell-lead">{v.description}</p>{v.extras.map(([name, desc]) => <p class="small-note"><strong>{name}.</strong> {desc}</p>)}</div>)}
+    {views.map(v => <div data-describe={v.kind} hidden={v.kind !== KIND}><h3>{v.title}: what you are looking at</h3><p class="small-note cell-lead">{v.description}</p>{v.extras.map(([name, desc]) => <p class="small-note"><strong>{name}.</strong>{' '}{desc}</p>)}</div>)}
     <div class="divider"></div>
     {spotlight
-      ? <p class="small-note cell-lead">The <strong>{spotlight.title.toLowerCase()}</strong> is outlined in coral; it occurs in {spotlight.foundIn.map(s => s.toLowerCase()).join(', ')}. Hover or tab through the key to light up the other structures, and click any of them to open its page.</p>
+      ? <p class="small-note cell-lead">The <strong>{spotlight.title.toLowerCase()}</strong> is outlined in red; it occurs in {spotlight.foundIn.map(s => s.toLowerCase()).join(', ')}. Hover or tab through the key to light up the other structures, and click any of them to open its page.</p>
       : <p class="small-note cell-lead">Hover or tab through the key to light up each structure. Every numbered organelle opens a page with its membranes, size, functions, a worked example, and a common misconception.</p>}
-    {spotlight ? <a class="secondary full-width cell-cta" href="/cells/">Compare all eight organelles ↗</a> : <a class="secondary full-width cell-cta" href="/printable-diagrams/">Print a cell to label ↗</a>}
+    {spotlight ? <a class="secondary full-width cell-cta" href="/cells/">Compare all eight organelles</a> : <a class="secondary full-width cell-cta" href="/printable-diagrams/">Print a cell to label</a>}
   </div>
 </div>
 </cell-lab>}
 <style is:global>
-cell-lab .cell-stage svg{max-height:560px;min-height:260px}
-cell-lab .cell-stage svg text,.cell-poster svg text{font-family:'DM Sans',sans-serif}
-cell-lab .cell-name,cell-lab .cell-stage text.cell-name,.cell-poster text.cell-name{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
-cell-lab a[data-organelle]{cursor:pointer}
-cell-lab a[data-organelle] .cell-shape{transition:stroke-width .15s,stroke .15s}
-cell-lab a[data-organelle]:hover .cell-shape,cell-lab a[data-organelle]:focus-visible .cell-shape,cell-lab a[data-organelle].is-lit .cell-shape{stroke:#e2703a;stroke-width:4px}
-cell-lab a[data-organelle]:hover,cell-lab a[data-organelle]:focus-visible,cell-lab a[data-organelle].is-lit{filter:drop-shadow(0 0 6px rgba(226,112,58,.55))}
-cell-lab a[data-organelle]:focus-visible{outline:none}
-cell-lab a[data-organelle][data-highlight]{filter:drop-shadow(0 0 7px rgba(226,112,58,.6))}
-cell-lab .cell-toggle{gap:6px;flex-wrap:nowrap}
-cell-lab .cell-toggle .pill{min-height:36px;white-space:nowrap}
-cell-lab .cell-key{list-style:none;margin:0;padding:12px 18px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;border-top:1px solid var(--line);background:#fff}
-cell-lab .cell-key li{margin:0}
-cell-lab .cell-key a,cell-lab .cell-key-extra{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:9px;min-height:44px;transition:background .15s}
-cell-lab .cell-key a:hover,cell-lab .cell-key a.is-lit,cell-lab .cell-key a:focus-visible{background:#fff1e8}
-cell-lab .cell-key a.is-current{background:#e6f2e8}
-cell-lab .cell-num{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:2px solid var(--green);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ink);background:#fff}
-cell-lab .cell-key-extra .cell-num{border-style:dashed}
-cell-lab .cell-key-text{display:flex;flex-direction:column;line-height:1.3;min-width:0}
-cell-lab .cell-key-text strong{font-size:14px;color:var(--ink)}
-cell-lab .cell-key-text small{font-size:12px;color:var(--muted)}
-cell-lab .controls h3{margin-bottom:10px}
-cell-lab .controls .cell-lead{margin-top:0}
-cell-lab .controls p strong{color:var(--ink)}
-cell-lab .cell-cta{display:block;text-align:center;margin-top:18px;font-weight:600}
-cell-lab noscript{margin:0;border-bottom:1px solid var(--line);font-size:14px}
-@media(max-width:700px){cell-lab .canvas-top{flex-wrap:wrap}cell-lab .cell-key{grid-template-columns:1fr 1fr;padding:10px 12px 14px}cell-lab .cell-key a,cell-lab .cell-key-extra{padding:5px 6px;gap:8px}}
-@media(max-width:460px){cell-lab .cell-key{grid-template-columns:1fr}}
-@media print{cell-lab .cell-key{display:grid}cell-lab .controls{display:block!important;border:0}}
+cell-lab .cell-stage svg { max-height:min(520px,66vh); }
+.cell-poster svg text { font-family:var(--sans); }
+cell-lab .cell-stage text.cell-name,.cell-poster text.cell-name { paint-order:stroke; stroke:#fff; stroke-width:4px; stroke-linejoin:round; }
+cell-lab a[data-organelle] { cursor:pointer; outline:none; }
+cell-lab a[data-organelle]:hover .cell-shape,cell-lab a[data-organelle]:focus-visible .cell-shape,cell-lab a[data-organelle].is-lit .cell-shape { stroke:var(--red); stroke-width:4.5px; }
+cell-lab a[data-organelle]:hover .cell-name,cell-lab a[data-organelle]:focus-visible .cell-name,cell-lab a[data-organelle].is-lit .cell-name { fill:var(--red-dark); text-decoration:underline; }
+cell-lab .cell-notes { display:flex; flex-wrap:wrap; gap:2px 20px; }
+cell-lab .cell-marked::before { content:''; display:inline-block; width:13px; height:13px; margin-right:7px; border:3px solid var(--red); border-radius:50%; vertical-align:-2px; }
+cell-lab .cell-key { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:2px 20px; margin:0; padding:10px 20px 14px; border-top:1px solid var(--edge); list-style:none; }
+cell-lab .cell-key a,cell-lab .cell-key-extra { display:flex; align-items:center; gap:11px; min-height:48px; padding:5px 0; color:inherit; text-decoration:none; }
+cell-lab .cell-key a strong { color:var(--violet); text-decoration:underline; text-decoration-color:var(--control); text-decoration-thickness:1px; text-underline-offset:3px; }
+cell-lab .cell-key a:hover strong,cell-lab .cell-key a.is-lit strong { color:var(--red-dark); text-decoration-color:currentColor; text-decoration-thickness:2px; }
+cell-lab .cell-key a.is-current .cell-num { background:var(--red); border-color:var(--red)!important; color:#fff; }
+.cell-num { flex:0 0 30px; width:30px; height:30px; display:grid; place-items:center; border:2.5px solid var(--violet); border-radius:50%; background:#fff; font-size:17px; font-weight:700; line-height:1; }
+cell-lab .cell-key-extra .cell-num { border-style:dashed; }
+.cell-key-text { display:flex; flex-direction:column; min-width:0; line-height:1.2; }
+.cell-key-text strong { font-size:18px; font-weight:700; }
+.cell-key-text small { color:var(--muted); font-size:16px; }
+cell-lab .controls p { font-size:18px; line-height:1.42; }
+cell-lab .cell-cta { margin-top:4px; }
+cell-lab noscript { margin:0; }
+@media(max-width:760px) { cell-lab .cell-key { padding:8px 14px 12px; } }
+/* On a phone the names would be too small to read: show bigger numbers and leave the names to the key */
+@media(max-width:560px) {
+  cell-lab .cell-stage .cell-name,cell-lab .cell-stage .cell-callout,.cell-poster .cell-name,.cell-poster .cell-callout { display:none; }
+  cell-lab .cell-stage .cell-label,.cell-poster .cell-label { transform-box:fill-box; transform-origin:center; transform:scale(1.9); }
+}
+@media(max-width:460px) { cell-lab .cell-key { grid-template-columns:1fr; } }
+@media print { cell-lab .cell-key { display:grid; } cell-lab .controls { display:block!important; border:0; } }
 </style>
 <script>
 class CellLab extends HTMLElement {
@@ -75,10 +71,7 @@ class CellLab extends HTMLElement {
     const show = (kind: string) => {
       this.dataset.kind = kind;
       this.querySelectorAll<HTMLElement>('[data-cell],[data-key],[data-describe]').forEach(el => { const k = el.dataset.cell || el.dataset.key || el.dataset.describe; el.hidden = k !== kind; });
-      buttons.forEach(b => { const on = b.dataset.kindToggle === kind; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
-      const title = this.querySelector('[data-kind-title]');
-      const active = buttons.find(b => b.dataset.kindToggle === kind);
-      if (title && active) title.textContent = active.textContent;
+      buttons.forEach(b => { const on = b.dataset.kindToggle === kind; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
     };
     buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.kindToggle || 'animal')));
     // Hovering or focusing a key row lights up the matching organelle (in every pre-rendered cell), and vice versa.

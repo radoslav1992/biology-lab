@@ -1,6 +1,7 @@
 ---
 import AdSlot from '../components/AdSlot.astro';
-import ClassroomStrip from '../components/ClassroomStrip.astro';
+import ToolAbout from '../components/ToolAbout.astro';
+import ToolHead from '../components/ToolHead.astro';
 import CodonChart from '../components/CodonChart.astro';
 import Faq from '../components/Faq.astro';
 import WorkedExamples from '../components/WorkedExamples.astro';
@@ -21,18 +22,18 @@ const examples = [
 ];
 ---
 <Layout title="Codon Chart & Codon Table: All 64 mRNA Codons to Amino Acids" section="DNA translator" breadcrumbs={[['Tools', '/tools/'], ['Codon chart', '/codon-chart/']]} description="Codon chart and codon table of the genetic code: all 64 mRNA codons with their amino acids, the DNA codons, the start and stop codons, and a codon lookup.">
-<div class="intro"><div><div class="eyebrow">The genetic code, in one table</div><h1>Codon chart and codon table: mRNA codons to amino acids</h1><p>The codon chart, also called the codon table or genetic code table, shows which amino acid each three-letter mRNA codon codes for. Type a codon such as AUG, or its DNA form ATG, or an amino acid such as leucine to find it. Below the chart, the amino acid and codon table lists every mRNA and DNA codon for each of the 20 amino acids. It is for biology students translating mRNA by hand and for teachers who need a chart to project or print.</p></div></div>
-<codon-lookup class="explanation codon-lookup">
-  <label class="field" for="codon-query">Find a codon or an amino acid</label>
-  <div class="codon-lookup-row"><input id="codon-query" type="search" data-query placeholder="Try AUG, UGG, ATG, Leu, lysine, W or stop" autocomplete="off" spellcheck="false"/></div>
+<ToolHead><h1>Codon chart and codon table: mRNA codons to amino acids</h1></ToolHead>
+<codon-lookup class="codon-lookup">
+  <label for="codon-query">Find a codon or an amino acid</label>
+  <input id="codon-query" type="search" data-query placeholder="Try AUG, UGG, ATG, Leu, lysine, W or stop" autocomplete="off" spellcheck="false"/>
   <p class="codon-result" data-result aria-live="polite">Type three bases (mRNA or DNA letters) or an amino acid name, three-letter code, or one-letter code.</p>
 </codon-lookup>
+<CodonChart/>
 <section class="explanation" aria-labelledby="chart-heading">
   <h2 id="chart-heading">The standard codon chart (codon table)</h2>
   <p>Read a codon from its 5′ end. Find the first base in the left column, the second base in the next column, and the third base along the top. The cell where they meet is the amino acid. {64 - STOP_CODONS.length} codons code for the 20 amino acids and 3 are stop signals.</p>
-  <CodonChart/>
 </section>
-<ClassroomStrip/>
+<ToolAbout><p>The codon chart, also called the codon table or genetic code table, shows which amino acid each three-letter mRNA codon codes for. Type a codon such as AUG, or its DNA form ATG, or an amino acid such as leucine to find it. Below the chart, the amino acid and codon table lists every mRNA and DNA codon for each of the 20 amino acids. It is for biology students translating mRNA by hand and for teachers who need a chart to project or print.</p></ToolAbout>
 <AdSlot type="rectangle" />
 <section class="explanation" aria-labelledby="amino-heading">
   <h2 id="amino-heading">Amino acid and codon table (mRNA and DNA codons)</h2>
@@ -47,7 +48,7 @@ const examples = [
   <p><strong>Codons and anticodons.</strong> A codon is on the mRNA. The anticodon is the complementary triplet on the tRNA that reads it, written 3′ → 5′: AUG is read by UAC.</p>
 </section>
 <WorkedExamples items={examples} title="Reading the codon chart: worked examples" intro="Four questions that come up in every genetics unit, worked from the chart above."/>
-<div class="related"><a href="/dna-transcription-translation/">DNA to mRNA to protein converter ↗</a><a href="/codon-chart/activity/">Printable codon chart activity ↗</a><a href="/learn/transcription-and-translation/">Transcription &amp; translation explained ↗</a><a href="/cells/ribosome/">The ribosome ↗</a><a href="/practice/">Practice molecular biology ↗</a></div>
+<div class="related"><a href="/dna-transcription-translation/">DNA to mRNA to protein converter</a><a href="/codon-chart/activity/">Printable codon chart activity</a><a href="/learn/transcription-and-translation/">Transcription &amp; translation explained</a><a href="/cells/ribosome/">The ribosome</a><a href="/practice/">Practice molecular biology</a></div>
 <AdSlot type="rectangle" />
 <Faq items={faqs['codon-chart']} title="Codon chart questions"/>
 </Layout>
@@ -71,14 +72,14 @@ class CodonLookup extends HTMLElement {
         const codon = q.replace(/T/g, 'U'), amino = CODON_TABLE[codon];
         const dna = q.includes('T') ? ` Read as the DNA coding-strand triplet ${q}, which gives the mRNA codon ${codon}.` : '';
         const role = codon === 'AUG' ? ' It is also the start codon.' : amino.letter === '*' ? ' It ends translation.' : '';
-        show([codon], `<strong>${codon}</strong> → ${amino.letter === '*' ? 'Stop codon' : `${amino.name} (${amino.abbr}, ${amino.letter})`}.${role}${dna}`);
+        show([codon], `<strong>${codon}</strong> = ${amino.letter === '*' ? 'Stop codon' : `${amino.name} (${amino.abbr}, ${amino.letter})`}.${role}${dna}`);
         return;
       }
       const lower = raw.toLowerCase();
       const amino = lower === 'start' ? AMINO_ACIDS.find(a => a.abbr === 'Met') : ['stop', 'end'].includes(lower) ? STOP : AMINO_ACIDS.find(a => a.abbr.toLowerCase() === lower || (q.length === 1 && a.letter === q) || a.name.toLowerCase() === lower) || (lower.length >= 3 ? AMINO_ACIDS.find(a => a.name.toLowerCase().startsWith(lower)) : undefined);
       if (!amino) { show([], 'No match. Enter three bases such as GCA, or an amino acid such as alanine, Ala, or A.'); return; }
       const list = Object.keys(CODON_TABLE).filter(c => CODON_TABLE[c].abbr === amino.abbr);
-      show(list, `<strong>${amino.letter === '*' ? 'Stop' : `${amino.name} (${amino.abbr}, ${amino.letter})`}</strong> → ${list.length} codon${list.length === 1 ? '' : 's'}: ${list.join(', ')}. Highlighted in the chart below.`);
+      show(list, `<strong>${amino.letter === '*' ? 'Stop' : `${amino.name} (${amino.abbr}, ${amino.letter})`}</strong>: ${list.length} codon${list.length === 1 ? '' : 's'}, ${list.join(', ')}. Highlighted in the chart below.`);
     };
     input.addEventListener('input', update);
   }
@@ -86,8 +87,11 @@ class CodonLookup extends HTMLElement {
 customElements.define('codon-lookup', CodonLookup);
 </script>
 <style>
-.codon-lookup{display:block}
-.codon-lookup-row input{width:100%;max-width:420px;padding:13px 16px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:16px}
-.codon-result{margin:14px 0 0;font-size:16px;color:var(--ink)}
-.amino-table code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;letter-spacing:.5px}
+.codon-lookup{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:center;gap:6px 32px;margin-bottom:14px;padding:14px 20px 16px;background:var(--field)}
+.codon-lookup label{grid-column:1/-1;color:var(--violet);font-size:19px;font-weight:700}
+.codon-lookup input{font-size:21px}
+.codon-result{margin:0;font-size:21px;line-height:1.3}
+.codon-result :global(strong){color:var(--violet);font-weight:800}
+.amino-table code{font-size:15.5px}
+@media(max-width:760px){.codon-lookup{grid-template-columns:1fr;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter)}.codon-result{font-size:19px}}
 </style>

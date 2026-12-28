@@ -1,6 +1,10 @@
 ---
 import AdSlot from '../../components/AdSlot.astro';
-import ClassroomStrip from '../../components/ClassroomStrip.astro';
+import ClassroomShare from '../../components/ClassroomShare.astro';
+import Formula from '../../components/Formula.astro';
+import Slide from '../../components/Slide.astro';
+import ToolAbout from '../../components/ToolAbout.astro';
+import { isSlide } from '../../lib/tray.mjs';
 import RelatedLearning from '../../components/RelatedLearning.astro';
 import Layout from '../../layouts/Layout.astro';
 import { lessons } from '../../lib/lessons.mjs';
@@ -24,17 +28,45 @@ const relatedLessons = extra ? [...related, extra] : related;
 // Everything else on the site that teaches this idea: the calculators that name this lesson and the organelle pages filed under it.
 const toolHrefs = [...explorations.filter(t => t.lesson === lesson.slug).map(t => `/tools/${t.slug}/`), ...Object.keys(calculatorLessons).filter(href => calculatorLessons[href].includes(lesson.slug))];
 const tools = toolHrefs.filter(href => href !== lesson.href).map(href => catalog.find(c => c.href === href)).filter(Boolean);
+const mainTool = catalog.find(c => c.href === lesson.href);
 const cellPages = Object.entries(organelles).filter(([slug, o]) => o.lesson === lesson.slug && `/cells/${slug}/` !== lesson.href);
 ---
-<Layout title={title} description={description} section="Learn" schemaType="Article" breadcrumbs={[['Concept notes', '/learn/'], [lesson.title, `/learn/${lesson.slug}/`]]}><article class="article"><div class="breadcrumb"><a href="/learn/">Concept notes</a> / {lesson.title}</div><div class="eyebrow">Biology Lab concept note</div><h1>{lesson.title}</h1><p>{lesson.subtitle}</p><div class="formula">{lesson.formula}</div><h2>The idea</h2><p>{lesson.body}</p><AdSlot type="rectangle" /><h2>Work through an example</h2><p>{lesson.example}</p><h2>What to watch for</h2><p>{lesson.pitfall}</p><h2>Key terms</h2><dl class="key-terms">{notes.terms.map(([term, meaning]) => <><dt>{term}</dt><dd>{meaning}</dd></>)}</dl><h2>Check your understanding</h2><div class="check-list">{notes.check.map(([question, answer]) => <details class="check-item"><summary>{question}</summary><p>{answer}</p></details>)}</div><div class="learning-strip"><div><span class="strip-label">SEE IT MOVE</span><h2>Make the idea move.</h2><p>Explore this concept with real inputs and a live diagram.</p></div><a href={lesson.href}>{lesson.cta} <span aria-hidden="true">↗</span></a></div><ClassroomStrip href={lesson.href}/><div class="related">{relatedLessons.map(l => <a href={`/learn/${l.slug}/`}>{l.title} <span aria-hidden="true">↗</span></a>)}{tools.map(t => <a href={t.href}>{t.title} <span aria-hidden="true">↗</span></a>)}{cellPages.map(([slug, o]) => <a href={`/cells/${slug}/`}>{o.title}: structure and function <span aria-hidden="true">↗</span></a>)}<a href="/learn/">All biology concept notes <span aria-hidden="true">↗</span></a><a href="/practice/">Practice this topic <span aria-hidden="true">↗</span></a></div><RelatedLearning topic={lesson.slug}/></article></Layout>
+<Layout title={title} description={description} section="Learn" schemaType="Article" breadcrumbs={[['Concept notes', '/learn/'], [lesson.title, `/learn/${lesson.slug}/`]]}>
+<article class="article lesson">
+  <div class="breadcrumb"><a href="/learn/">Concept notes</a> / {lesson.title}</div>
+  <h1>{lesson.title}</h1>
+  <p>{lesson.subtitle}</p>
+  <Formula text={lesson.formula}/>
+  <h2>The idea</h2><p>{lesson.body}</p>
+  <AdSlot type="rectangle" />
+  <h2>Work through an example</h2><p>{lesson.example}</p>
+  <h2>What to watch for</h2><p>{lesson.pitfall}</p>
+  <h2>Key terms</h2><dl class="key-terms">{notes.terms.map(([term, meaning]) => <><dt>{term}</dt><dd>{meaning}</dd></>)}</dl>
+  <h2>Check your understanding</h2><div class="check-list">{notes.check.map(([question, answer]) => <details class="faq-item"><summary>{question}<span class="faq-indicator" aria-hidden="true"></span></summary><div class="faq-answer"><p>{answer}</p></div></details>)}</div>
+</article>
+<aside class="lesson-side no-print" aria-label="Use this note">
+  <div class="lesson-tool">{mainTool && isSlide(lesson.href) && <div class="slides"><div class="slide-slot"><Slide href={lesson.href} name={mainTool.title}/></div></div>}<p>Explore this concept with real inputs and a live diagram.</p><a class="primary-link" href={lesson.href}>{lesson.cta}</a></div>
+  <ClassroomShare/>
+  <ToolAbout href={lesson.href}/>
+</aside>
+<div class="related lesson-links">{relatedLessons.map(l => <a href={`/learn/${l.slug}/`}>{l.title}</a>)}{tools.map(t => <a href={t.href}>{t.title}</a>)}{cellPages.map(([slug, o]) => <a href={`/cells/${slug}/`}>{o.title}: structure and function</a>)}<a href="/learn/">All biology concept notes</a><a href="/practice/">Practice this topic</a></div>
+<RelatedLearning topic={lesson.slug}/>
+</Layout>
 <style>
-.key-terms{margin:0 0 8px;display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:10px 18px}
-.key-terms dt{font-weight:700;color:var(--ink);font-size:15px;line-height:1.6}
-.key-terms dd{margin:0;font-size:15px;line-height:1.6;color:var(--muted)}
-.check-list{display:grid;gap:10px;margin:0 0 8px}
-.check-item{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 18px}
-.check-item summary{cursor:pointer;font-weight:700;color:var(--ink);line-height:1.5}
-.check-item p{margin:10px 0 0}
-@media(max-width:600px){.key-terms{grid-template-columns:1fr;gap:2px}.key-terms dd{margin-bottom:10px}}
-@media print{.check-item{border:0;padding:0}}
+.lesson{max-width:none}
+.key-terms{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:10px 24px;margin:0 0 8px}
+.key-terms dt{color:var(--violet);font-weight:700}
+.key-terms dd{margin:0}
+.lesson-side{display:grid;align-content:start;justify-items:start;gap:18px}
+.lesson-tool{width:100%}
+.lesson-side>:global(.tool-about){grid-template-columns:minmax(0,340px);width:100%;margin-top:14px}
+.lesson-tool .slides{grid-template-columns:minmax(0,340px)}
+.lesson-tool p{margin:14px 0 12px}
+@media(min-width:1000px){
+  :global(main):has(.lesson){display:grid;grid-template-columns:minmax(0,720px) minmax(0,340px);justify-content:space-between;column-gap:64px}
+  .lesson-side{position:sticky;top:20px;align-self:start;padding-top:66px}
+  .lesson-links,:global(main):has(.lesson) :global(.learning-connection){grid-column:1/-1}
+}
+@media(max-width:999px){.lesson-side{margin-top:44px}}
+@media(max-width:600px){.key-terms{grid-template-columns:1fr;gap:0}.key-terms dd{margin-bottom:12px}}
 </style>

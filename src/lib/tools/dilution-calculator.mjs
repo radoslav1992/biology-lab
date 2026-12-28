@@ -25,7 +25,7 @@ export const definition = {
   description: 'Solve C₁V₁ = C₂V₂ for the stock volume or final concentration, get the diluent to add, and plan serial dilutions with the concentration after every step.',
   intro: 'This dilution calculator solves C₁V₁ = C₂V₂. Enter the stock concentration C₁ and the concentration and volume you want (C₂ and V₂) to get the volume of stock to measure out and the diluent to add, or enter C₁, V₁ and V₂ to get the final concentration. Serial mode divides the concentration by the same dilution factor at every step. It is for students and teachers preparing solutions for a biology or chemistry lab.',
   keywords: 'dilution calculator c1v1 c2v2 stock solution diluent serial dilution factor molarity lab',
-  meta: 'Stock · final · serial',
+  meta: 'Stock, final, serial',
   fields: [
     { key: 'c1', label: 'Stock concentration C₁', unit: 'M, mM, mg/mL, %, ×…', value: 10, min: 0.000001, max: 1000000, step: 'any' },
     { key: 'c2', label: 'Final concentration C₂', unit: 'same unit as C₁', value: 1, min: 0.000001, max: 1000000, step: 'any' },
@@ -47,7 +47,9 @@ export const definition = {
   formula: 'C₁V₁ = C₂V₂ · serial: C after n steps = C₁ / factorⁿ',
   note: 'Any concentration unit works (M, mM, mg/mL, %, ×) as long as C₁ and C₂ share it; volumes are in mL. The equation assumes volumes add and the solute is conserved. In the lab, add the stock first, then diluent up to the final volume.',
   lesson: 'lab-measurements',
-  caption: 'Fill heights are proportional to volume and shading to concentration · in serial mode each tube is one shade step lighter than the last',
+  caption: 'Fill heights are proportional to volume and shading to concentration. In serial mode each tube is one shade step lighter than the last',
+  view: '36 14 652 494',
+  narrowView: '0 14 392 486',
   diagramLabel: 'Illustration of laboratory vessels showing stock, diluent, and final solution volumes, or a row of serial-dilution tubes with fading shading',
   controlsTitle: 'Your solutions',
   explanationTitle: 'How the calculation works',
@@ -109,7 +111,7 @@ export function explore(values, mode = 'stock') {
     ];
     const steps = [
       `Each step divides the concentration by ${num(factor)}: transfer 1 part into ${num(factor - 1)} part${factor === 2 ? '' : 's'} diluent (for example 1 mL into ${num(factor - 1)} mL), mix well, then take the next sample from the tube you just made.`,
-      `Concentrations, in the unit of the stock: ${series.map((c, k) => `${k === 0 ? 'stock' : 'step ' + k} = ${conc(c)}`).join(' · ')}.`,
+      `Concentrations, in the unit of the stock: ${series.map((c, k) => `${k === 0 ? 'stock' : 'step ' + k} = ${conc(c)}`).join(', ')}.`,
       `Total dilution factor = ${num(factor)}${sup(n)} = ${conc(total)}, so the last tube is a 1 : ${conc(total)} dilution of the stock: ${conc(c1)} / ${conc(total)} = ${conc(series[n])}.`,
     ];
     if (total >= 100) steps.push(`Why go in steps? A single 1 : ${conc(total)} dilution would mean pipetting a tiny volume into a huge one, which is inaccurate or impossible; ${num(n)} steps of 1 : ${num(factor)} reach the same result with ordinary volumes. Pipetting errors compound, though, so mix thoroughly and change tips between tubes.`);
@@ -138,47 +140,48 @@ const tube = (x, y, w, h, frac, fill, opacity) => {
   return out;
 };
 
-export function diagram(m) {
+export function diagram(m, narrow = false) {
   let out = '';
+  const mid = narrow ? 196 : 360;
   if (m.mode === 'serial') {
-    const n = m.steps + 1, spacing = Math.min(112, 660 / n), w = Math.min(52, spacing * 0.5), h = 190;
-    const start = 360 - spacing * (n - 1) / 2, y = 130;
-    out += text(360, 40, `1 : ${num(m.factor)} serial dilution · ${num(m.steps)} step${m.steps === 1 ? '' : 's'} · total 1 : ${conc(m.total)}`, { size: 15, weight: 700, color: palette.ink });
-    out += text(360, 62, `Transfer 1 part into ${num(m.factor - 1)} part${m.factor === 2 ? '' : 's'} diluent each step · each tube is ${num(m.factor)}× more dilute than the last`, { size: 12 });
-    out += text(360, 80, 'Shading fades one step at a time (a log scale), not in proportion to concentration', { size: 12 });
+    const n = m.steps + 1, spacing = Math.min(narrow ? 92 : 112, (narrow ? 384 : 660) / n), w = Math.min(52, spacing * 0.5), h = 190;
+    const start = mid - spacing * (n - 1) / 2, y = 130;
+    out += text(mid, 40, `1 : ${num(m.factor)} serial dilution, ${num(m.steps)} step${m.steps === 1 ? '' : 's'}, total 1 : ${conc(m.total)}`, { size: 15, weight: 700, color: palette.ink });
+    out += text(mid, 62, `Transfer 1 part into ${num(m.factor - 1)} part${m.factor === 2 ? '' : 's'} diluent each step${narrow ? '' : `, each tube is ${num(m.factor)}× more dilute than the last`}`, { size: 12 });
+    if (!narrow) out += text(mid, 80, 'Shading fades one step at a time (a log scale), not in proportion to concentration', { size: 12 });
     m.series.forEach((c, k) => {
       const cx = r1(start + k * spacing), x = r1(cx - w / 2);
       const opacity = r1(0.08 + 0.87 * (1 - k / m.steps)) ;
-      out += tube(x, y, r1(w), h, 0.72, palette.sky, Math.max(0.08, opacity));
-      out += text(cx, y - 12, k === 0 ? 'stock' : `step ${k}`, { size: 12, color: palette.ink, weight: 600 });
-      const row = n > 6 && k % 2 ? 46 : 26;
+      out += tube(x, y, r1(w), h, 0.72, palette.pink, Math.max(0.08, opacity));
+      out += text(cx, y - 12, k === 0 ? 'stock' : narrow && n > 5 ? k : `step ${k}`, { size: 12, color: palette.ink, weight: 600 });
+      const row = n > (narrow ? 4 : 6) && k % 2 ? 46 : 26;
       out += text(cx, y + h + row, conc(c), { size: 12, color: palette.ink, weight: 600 });
-      if (k < m.steps) out += arrow(r1(cx + w / 2 + 4), y + 70, r1(cx + spacing - w / 2 - 4), y + 70, { color: palette.coral, width: 2 }) + text(r1(cx + spacing / 2), y + 60, `÷ ${num(m.factor)}`, { size: 12, color: palette.coralDark, weight: 600 });
+      if (k < m.steps) out += arrow(r1(cx + w / 2 + 4), y + 70, r1(cx + spacing - w / 2 - 4), y + 70, { color: palette.muted, width: 2 }) + text(r1(cx + spacing / 2), y + 60, narrow && n > 5 ? '' : `÷ ${num(m.factor)}`, { size: 12, color: palette.violetDark, weight: 600 });
     });
-    out += text(360, 430, `Final tube: ${conc(m.series[m.steps])} = ${conc(m.c1)} ÷ ${num(m.factor)}${sup(m.steps)} (in the unit of the stock)`, { size: 14, weight: 700, color: palette.leafDark });
-    out += text(360, 456, 'Real-world use: standard curves, bacterial plate counts, antibody titers, and drug concentration series.', { size: 12 });
+    out += text(mid, 430, `Final tube: ${conc(m.series[m.steps])} = ${conc(m.c1)} ÷ ${num(m.factor)}${sup(m.steps)}${narrow ? '' : ' (in the unit of the stock)'}`, { size: 14, weight: 700, color: palette.violetDark });
+    if (!narrow) out += text(mid, 456, 'Real-world use: standard curves, bacterial plate counts, antibody titers, and drug concentration series.', { size: 12 });
     return out;
   }
   const { c1, c2, v1, v2, diluent } = m;
-  const fillMax = 0.86, w = 150, h = 250, y = 120;
+  const fillMax = 0.86, w = narrow ? 92 : 150, h = 250, y = 120, xs = narrow ? [12, 150, 288] : [60, 285, 510];
   const shade = Math.max(0.12, 0.9 * c2 / c1);
-  out += text(360, 40, m.mode === 'stock' ? `Make ${num(v2)} mL at C₂ = ${conc(c2)} from a stock at C₁ = ${conc(c1)}` : `${num(v1)} mL of stock (C₁ = ${conc(c1)}) made up to ${num(v2)} mL`, { size: 15, weight: 700, color: palette.ink });
-  out += text(360, 62, `C₁V₁ = C₂V₂ → ${conc(c1)} × ${num(v1)} = ${conc(c2)} × ${num(v2)}`, { size: 12 });
+  out += text(mid, 40, m.mode === 'stock' ? `Make ${num(v2)} mL at C₂ = ${conc(c2)} from a stock at C₁ = ${conc(c1)}` : `${num(v1)} mL of stock (C₁ = ${conc(c1)}) made up to ${num(v2)} mL`, { size: 15, weight: 700, color: palette.ink });
+  out += text(mid, 62, `C₁V₁ = C₂V₂ → ${conc(c1)} × ${num(v1)} = ${conc(c2)} × ${num(v2)}`, { size: 12 });
   const vessels = [
-    { x: 60, frac: fillMax * v1 / v2, fill: palette.leafDark, opacity: 0.9, title: 'Stock', lines: [`C₁ = ${conc(c1)}`, `V₁ = ${num(v1)} mL`] },
-    { x: 285, frac: fillMax * diluent / v2, fill: palette.sky, opacity: 0.35, title: 'Diluent (water or buffer)', lines: [`V₂ − V₁ = ${num(diluent)} mL`, 'no solute'] },
-    { x: 510, frac: fillMax, fill: palette.leafDark, opacity: shade, title: 'Final solution', lines: [`C₂ = ${conc(c2)}`, `V₂ = ${num(v2)} mL`] },
+    { x: xs[0], frac: fillMax * v1 / v2, fill: palette.pink, opacity: 0.9, title: 'Stock', lines: [`C₁ = ${conc(c1)}`, `V₁ = ${num(v1)} mL`] },
+    { x: xs[1], frac: fillMax * diluent / v2, fill: palette.water, opacity: 0.18, title: narrow ? 'Diluent' : 'Diluent (water or buffer)', lines: [`V₂ − V₁ = ${num(diluent)} mL`, 'no solute'] },
+    { x: xs[2], frac: fillMax, fill: palette.pink, opacity: shade, title: 'Final solution', lines: [`C₂ = ${conc(c2)}`, `V₂ = ${num(v2)} mL`] },
   ];
   vessels.forEach(v => {
     out += beaker(v.x, y, w, h, v.frac, v.fill, r1(v.opacity));
     out += text(v.x + w / 2, y - 16, v.title, { size: 13, weight: 700, color: palette.ink });
     v.lines.forEach((t, i) => out += text(v.x + w / 2, y + h + 26 + i * 20, t, { size: 12, color: palette.ink, weight: i === 0 ? 600 : 400 }));
   });
-  out += text(247, y + 130, '+', { size: 28, weight: 700, color: palette.muted });
-  out += arrow(455, y + 122, 495, y + 122, { color: palette.coral, width: 3 });
+  out += text(narrow ? 127 : 247, y + 130, '+', { size: 28, weight: 700, color: palette.muted });
+  out += arrow(narrow ? 252 : 455, y + 122, narrow ? 279 : 495, y + 122, { color: palette.muted, width: 3 });
   const vline = r1(y + h - fillMax * (h - 16));
-  out += line(60 + 4, vline, 60 + w - 4, vline, { color: palette.coralDark, width: 1.5, dash: '4 4' }) + text(60 + w / 2, vline - 6, `V₂ mark (${num(v2)} mL)`, { size: 12, color: palette.coralDark });
-  out += text(360, 470, `Dilution factor ${num(m.factor)} · the solute in ${num(v1)} mL of stock is spread through ${num(v2)} mL`, { size: 13, weight: 600, color: palette.leafDark });
-  out += text(360, 494, 'Fill height ∝ volume · shading ∝ concentration · C₁ and C₂ in the unit you entered', { size: 12 });
+  out += line(xs[0] + 4, vline, xs[0] + w - 4, vline, { color: palette.violetDark, width: 1.5, dash: '4 4' }) + text(xs[0] + w / 2, vline - 6, narrow ? 'V₂ mark' : `V₂ mark (${num(v2)} mL)`, { size: 12, color: palette.violetDark });
+  out += text(mid, 470, narrow ? `Dilution factor ${num(m.factor)}` : `Dilution factor ${num(m.factor)}: the solute in ${num(v1)} mL of stock is spread through ${num(v2)} mL`, { size: 13, weight: 600, color: palette.violetDark });
+  out += text(mid, 494, narrow ? 'Fill height ∝ volume, shading ∝ concentration' : 'Fill height ∝ volume, shading ∝ concentration. C₁ and C₂ in the unit you entered', { size: 12 });
   return out;
 }
