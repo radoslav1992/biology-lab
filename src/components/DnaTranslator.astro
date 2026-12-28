@@ -11,28 +11,27 @@ const presets = [['demo', 'Start–stop demo'], ['hbb', 'β-globin (normal GAG)'
 ---
 <dna-lab>
 <div class="workbench">
+  <div class="tabs dna-modes" role="group" aria-label="What should the tool do?">{Object.entries(TOOL_MODES).map(([value, label], i) => <button type="button" class:list={['tab', { active: i === 0 }]} data-mode={value} aria-pressed={i === 0}>{label}</button>)}<p class="bench-note"><strong data-status>Complete ORF</strong> <span data-canvas-hint>Read left to right, 5′ → 3′</span></p></div>
   <div class="canvas-pane">
-    <div class="canvas-top"><span class="canvas-title"><span aria-hidden="true">◉</span> <span data-canvas-title>Gene to protein</span> <span class="badge" data-status>COMPLETE ORF</span></span><span class="canvas-hint" data-canvas-hint>Read left to right, 5′ → 3′</span></div>
     <div class="dna-strands" data-strands role="group" aria-label="DNA strands and mRNA aligned base by base"></div>
-    <div class="graph-caption"><div class="dna-legend" role="group" aria-label="Base colors"><span class="dna-b-A">A adenine</span><span class="dna-b-T">T thymine</span><span class="dna-b-G">G guanine</span><span class="dna-b-C">C cytosine</span><span class="dna-b-U">U uracil</span></div><span data-strands-note>Gaps mark codons in the chosen frame · faded bases are outside it</span></div>
+    <div class="graph-caption"><div class="dna-legend" role="group" aria-label="Base colors"><span class="dna-b-A">A adenine</span><span class="dna-b-T">T thymine</span><span class="dna-b-G">G guanine</span><span class="dna-b-C">C cytosine</span><span class="dna-b-U">U uracil</span></div><span data-strands-note>Gaps mark codons in the chosen frame. Uncolored bases are outside it.</span></div>
     <div class="dna-chain" data-chain data-translate-only role="group" aria-label="Codon, tRNA anticodon and amino acid chain"></div>
-    <div class="graph-caption" data-translate-only><div class="dna-legend" role="group" aria-label="Amino acid side-chain classes"><span class="dna-key-nonpolar">Nonpolar</span><span class="dna-key-polar">Polar</span><span class="dna-key-basic">Basic (+)</span><span class="dna-key-acidic">Acidic (−)</span><span class="dna-key-stop">Stop</span></div><span data-chain-note>Codon (5′ → 3′) on top · tRNA anticodon (3′ → 5′) under it · amino acid below</span></div>
+    <div class="graph-caption" data-translate-only><div class="dna-legend" role="group" aria-label="Amino acid side-chain classes"><span class="aa-nonpolar">Nonpolar</span><span class="aa-polar">Polar</span><span class="aa-basic">Basic (+)</span><span class="aa-acidic">Acidic (−)</span><span class="aa-stop">Stop</span></div><span data-chain-note>Codon (5′ → 3′) on top, tRNA anticodon (3′ → 5′) under it, amino acid below</span></div>
     <div class="result-grid" data-metrics aria-live="polite"></div>
+    <div class="bench-steps"><h2 data-steps-title>Follow the flow of information</h2><div data-steps></div></div>
   </div>
   <div class="controls">
-    <h3 data-heading>Paste DNA or mRNA. Watch it become protein.</h3>
-    <p class="control-label" id="dna-mode-label">What should the tool do?</p>
-    <div class="pills dna-modes" role="group" aria-labelledby="dna-mode-label">{Object.entries(TOOL_MODES).map(([value, label], i) => <button type="button" class:list={['pill', { selected: i === 0 }]} data-mode={value} aria-pressed={i === 0}>{label}</button>)}</div>
+    <h3 data-heading>Paste DNA or mRNA</h3>
     <label class="field">What did you paste?<select data-kind>{Object.entries(INPUT_STRANDS).map(([value, label]) => <option value={value}>{label}</option>)}</select></label>
     <label class="field" for="dna-sequence" style="margin-bottom:8px" data-sequence-label>DNA coding strand, 5′ → 3′</label>
     <textarea id="dna-sequence" data-sequence rows="4" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="dna-sequence-help" set:text={DEFAULT_SEQUENCE}></textarea>
-    <p class="small-note" id="dna-sequence-help" data-help style="margin-top:8px">A template strand printed under the coding strand runs 3′ → 5′ (TAC… becomes mRNA AUG…). Spaces, line breaks, numbers, and FASTA headers are ignored. Up to 3,000 nt.</p>
-    <p class="control-label" style="margin-top:16px">Example sequences</p>
+    <p class="small-note" id="dna-sequence-help" data-help>A template strand printed under the coding strand runs 3′ → 5′ (TAC… becomes mRNA AUG…). Spaces, line breaks, numbers, and FASTA headers are ignored. Up to 3,000 nt.</p>
+    <p class="control-label">Example sequences</p>
     <div class="pills" aria-label="Example sequences">{presets.map(([key, label]) => <button type="button" class:list={['pill', { selected: key === 'demo' }]} data-preset={key} aria-pressed={key === 'demo'}>{label}</button>)}</div>
     <div data-translate-only>
-    <p class="control-label" style="margin-top:16px">Reading frame</p>
+    <p class="control-label">Reading frame</p>
     <div class="pills" aria-label="Reading frame">{[0, 1, 2].map(f => <button type="button" class:list={['pill', { selected: f === 0 }]} data-frame={f} aria-pressed={f === 0}>Frame {f + 1}</button>)}</div>
-    <p class="control-label" style="margin-top:16px" id="dna-anti-label">Write tRNA anticodons</p>
+    <p class="control-label" id="dna-anti-label">Write tRNA anticodons</p>
     <div class="pills" role="group" aria-labelledby="dna-anti-label">{Object.entries(ANTICODON_DIRECTIONS).map(([value, label], i) => <button type="button" class:list={['pill', { selected: i === 0 }]} data-anti={value} aria-pressed={i === 0}>{label}</button>)}</div>
     <label class="check-row"><input type="checkbox" data-start/> Begin at first AUG (sets the frame automatically)</label>
     </div>
@@ -45,7 +44,6 @@ const presets = [['demo', 'Start–stop demo'], ['hbb', 'β-globin (normal GAG)'
     <button type="button" class="secondary full-width" data-reset style="margin-top:20px">Reset example</button>
   </div>
 </div>
-<div class="explanation"><h2 data-steps-title>Follow the flow of information</h2><div data-steps></div></div>
 </dna-lab>
 <noscript>Enable JavaScript to translate your own sequence. For the example coding strand {DEFAULT_SEQUENCE} ({DEFAULT_SEQUENCE.length} nt, GC content {demoGc}, Tm about {demoTm} °C), transcription gives the mRNA {demoRna}, and reading frame 1 translates to {demo.abbrs}, stopping at the {demo.stopCodon} codon: a {demo.length}-amino-acid peptide, one-letter code {demo.letters}. In DNA replication the same strand is copied into its complementary strand, {demoCopy.copy.left}-{demoCopy.copy.seq}-{demoCopy.copy.right}.</noscript>
 <script>
@@ -72,29 +70,28 @@ class DnaLab extends HTMLElement {
     const modePills = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-mode]'));
     const antiPills = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-anti]'));
     let frame = 0, presetKey = 'demo', referenceKey = 'demo', mode = 'translate', antiDir = '3to5';
-    const strand = (label: string, left: string, seq: string, right: string, from: number, to: number, marks: Map<number, string>, gaps = true) => {
+    const strand = (label: string, left: string, seq: string, right: string, from: number, to: number, marks: Map<number, string>, gaps = true, edge = 'top', kind = 'dna') => {
       let html = '';
       for (let i = 0; i < seq.length; i++) {
         if (gaps && i > 0 && i >= frame && (i - frame) % 3 === 0) html += ' ';
         const outside = i < from || i >= to;
         // “·” marks a position with no anticodon base: outside the translated codons, or under a stop codon.
-        html += seq[i] === '·' ? '<span class="dna-b dna-dim">·</span>' : `<span class="dna-b dna-b-${seq[i]}${outside ? ' dna-dim' : ''}${marks.has(i) ? ' ' + marks.get(i) : ''}">${seq[i]}</span>`;
+        html += seq[i] === '·' ? '<span class="dna-b dna-none">&nbsp;</span>' : `<span class="dna-b dna-b-${seq[i]}${outside ? ' dna-dim' : ''}${marks.has(i) ? ' ' + marks.get(i) : ''}">${seq[i]}</span>`;
       }
-      return `<div class="dna-row"><span class="dna-row-label">${label}</span><code class="dna-seq"><span class="dna-end">${left} </span>${html}<span class="dna-end"> ${right}</span></code></div>`;
+      return `<div class="dna-row dna-row-${edge} dna-row-${kind}"><span class="dna-row-label">${label}</span><code class="dna-seq"><span class="dna-end">${left} </span>${html}<span class="dna-end"> ${right}</span></code></div>`;
     };
     const syncPills = () => {
       framePills.forEach(b => { const on = Number(b.dataset.frame) === frame; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); b.disabled = startBox.checked; });
       presetPills.forEach(b => { const on = b.dataset.preset === presetKey; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
-      modePills.forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
+      modePills.forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
       antiPills.forEach(b => { const on = b.dataset.anti === antiDir; b.classList.toggle('selected', on); b.setAttribute('aria-pressed', String(on)); });
       const copying = mode === 'replicate';
       this.querySelectorAll<HTMLElement>('[data-translate-only]').forEach(part => { part.hidden = copying; });
-      el<HTMLElement>('[data-canvas-title]').textContent = copying ? 'DNA replication' : 'Gene to protein';
       el<HTMLElement>('[data-canvas-hint]').textContent = copying ? 'Every strand has its 5′ and 3′ ends labeled' : 'Read left to right, 5′ → 3′';
-      el<HTMLElement>('[data-heading]').textContent = copying ? 'Paste a strand. Get its complementary strand.' : 'Paste DNA or mRNA. Watch it become protein.';
+      el<HTMLElement>('[data-heading]').textContent = copying ? 'Paste the strand to copy' : 'Paste DNA or mRNA';
       el<HTMLElement>('[data-translate]').textContent = copying ? 'Copy the strand' : 'Translate';
       el<HTMLElement>('[data-steps-title]').textContent = copying ? 'Follow the copying, base by base' : 'Follow the flow of information';
-      el<HTMLElement>('[data-strands-note]').textContent = copying ? 'Each base sits above or below its partner · the two strands run in opposite directions' : 'Gaps mark codons in the chosen frame · faded bases are outside it';
+      el<HTMLElement>('[data-strands-note]').textContent = copying ? 'Each base sits above or below its partner, and the two strands run in opposite directions.' : 'Gaps mark codons in the chosen frame. Uncolored bases are outside it.';
       el<HTMLElement>('[data-help]').textContent = copying
         ? 'For replication only the direction matters, so either DNA strand works: choose 5′ → 3′ or 3′ → 5′ to match how yours is written. Choose mRNA to turn it back into DNA (reverse transcription). Spaces, line breaks, numbers, and FASTA headers are ignored. Up to 3,000 nt.'
         : 'A template strand printed under the coding strand runs 3′ → 5′ (TAC… becomes mRNA AUG…). Spaces, line breaks, numbers, and FASTA headers are ignored. Up to 3,000 nt.';
@@ -109,10 +106,10 @@ class DnaLab extends HTMLElement {
       let pairs = { at: 0, gc: 0, hydrogenBonds: 0 };
       if (kind === 'mrna') {
         const r = reverseTranscribe(textarea.value);
-        n = r.mrna.length; dna = r.coding; pairs = r; written = r.template53; status = 'REVERSE TRANSCRIBED';
+        n = r.mrna.length; dna = r.coding; pairs = r; written = r.template53; status = 'Reverse transcribed';
         writtenLabel = 'Template strand (cDNA), written 5′ → 3′';
         note = 'Read from its own 5′ end, the template strand is the reverse complement of the coding strand. The coding strand is the mRNA with T in place of U.';
-        rows = groupRow('mRNA and the DNA copied from it') + strand('mRNA 5′→3′', '5′', r.mrna, '3′', 0, n, none, false) + strand('Template 3′→5′', '3′', r.template, '5′', 0, n, none, false) + strand('Coding 5′→3′', '5′', r.coding, '3′', 0, n, none, false);
+        rows = groupRow('mRNA and the DNA copied from it') + strand('mRNA 5′→3′', '5′', r.mrna, '3′', 0, n, none, false, 'top', 'rna') + strand('Template 3′→5′', '3′', r.template, '5′', 0, n, none, false, 'bottom') + strand('Coding 5′→3′', '5′', r.coding, '3′', 0, n, none, false);
         steps = `<ol>
 <li><strong>Your mRNA.</strong> You entered 5′-${shown12(r.mrna)}-3′, ${plural(n, 'nucleotide')} long.</li>
 <li><strong>Reverse transcription.</strong> The enzyme reverse transcriptase reads the mRNA and builds a complementary DNA strand (cDNA), pairing A with T, U with A, G with C, and C with G. Lined up under the mRNA it reads 3′-${shown12(r.template)}-5′. This is the template strand: the DNA strand the mRNA would be transcribed from.</li>
@@ -123,13 +120,13 @@ class DnaLab extends HTMLElement {
       } else {
         const r = replicate(textarea.value, kind === 'template' ? '3to5' : '5to3');
         const o = r.original, c = r.copy, counts = composition(o.seq);
-        n = o.seq.length; dna = o.seq; pairs = r; written = r.copy53; status = 'REPLICATED';
+        n = o.seq.length; dna = o.seq; pairs = r; written = r.copy53; status = 'Replicated';
         writtenLabel = 'New strand, written 5′ → 3′';
         note = o.left === '5′'
           ? 'Read from its own 5′ end, the new strand is the reverse complement of the strand you entered: reverse the order of the bases, then swap A with T and G with C.'
           : 'Your strand is written 3′ → 5′, so the new strand already reads 5′ → 3′ from left to right: just swap A with T and G with C.';
-        rows = groupRow('Daughter DNA molecule 1: your strand and its new partner') + strand(`Your strand ${o.left}→${o.right}`, o.left, o.seq, o.right, 0, n, none, false) + strand(`New strand ${c.left}→${c.right}`, c.left, c.seq, c.right, 0, n, none, false)
-          + groupRow('Daughter DNA molecule 2: the old partner strand and its new copy') + strand(`New strand ${o.left}→${o.right}`, o.left, o.seq, o.right, 0, n, none, false) + strand(`Partner ${c.left}→${c.right}`, c.left, c.seq, c.right, 0, n, none, false);
+        rows = groupRow('Daughter DNA molecule 1: your strand and its new partner') + strand(`Your strand ${o.left}→${o.right}`, o.left, o.seq, o.right, 0, n, none, false) + strand(`New strand ${c.left}→${c.right}`, c.left, c.seq, c.right, 0, n, none, false, 'bottom')
+          + groupRow('Daughter DNA molecule 2: the old partner strand and its new copy') + strand(`New strand ${o.left}→${o.right}`, o.left, o.seq, o.right, 0, n, none, false) + strand(`Partner ${c.left}→${c.right}`, c.left, c.seq, c.right, 0, n, none, false, 'bottom');
         steps = `<ol>
 <li><strong>Your strand.</strong> You entered ${o.left}-${shown12(o.seq)}-${o.right}, ${plural(n, 'nucleotide')} long: ${counts.A} A, ${counts.T} T, ${counts.G} G, and ${counts.C} C.</li>
 <li><strong>Base pairing.</strong> Every base pairs with one partner: A with T and G with C. Writing the partner of each base in order gives the new strand, ${c.left}-${shown12(c.seq)}-${c.right}.</li>
@@ -164,13 +161,13 @@ class DnaLab extends HTMLElement {
       if (dna.length !== reference.dna.length) {
         const delta = dna.length - reference.dna.length, size = Math.abs(delta);
         if (size > 9) return '';
-        return `<strong>Mutation check · vs ${label}</strong>${delta > 0 ? 'Insertion' : 'Deletion'} of ${plural(size, 'base')}. ${size % 3 === 0 ? 'A multiple of three keeps the downstream codons in frame, adding or removing whole amino acids.' : 'Not a multiple of three, so every codon after it is misread: a frameshift.'}`;
+        return `<strong>Mutation check against ${label}</strong>${delta > 0 ? 'Insertion' : 'Deletion'} of ${plural(size, 'base')}. ${size % 3 === 0 ? 'A multiple of three keeps the downstream codons in frame, adding or removing whole amino acids.' : 'Not a multiple of three, so every codon after it is misread: a frameshift.'}`;
       }
       const diff = compareCodingStrands(reference.dna, dna, frame);
       if (diff.substitutions.length > dna.length / 4) return '';
       const subs = diff.substitutions.slice(0, 6).map(s => `nt ${s.position} ${s.from}→${s.to}`).join(', ') + (diff.substitutions.length > 6 ? ', …' : '');
       const changes = diff.codonChanges.length ? diff.codonChanges.slice(0, 4).map(c => `codon ${c.codon} <code>${c.from}</code>→<code>${c.to}</code> ${escapeHtml(c.aminoFrom.abbr)}→${escapeHtml(c.aminoTo.abbr)}: ${EFFECTS[c.effect]}`).join('<br/>') + (diff.codonChanges.length > 4 ? '<br/>…' : '') : `no codon changes in frame ${frame + 1}`;
-      return `<strong>Mutation check · vs ${label}</strong>${plural(diff.substitutions.length, 'substitution')} (${subs}).<br/>${changes}.`;
+      return `<strong>Mutation check against ${label}</strong>${plural(diff.substitutions.length, 'substitution')} (${subs}).<br/>${changes}.`;
     };
     const render = () => {
       const kind = kindSelect.value as Kind;
@@ -200,11 +197,11 @@ class DnaLab extends HTMLElement {
       const anti = anticodonRow(peptide, antiDir), paired = Array.from(rna, () => '·');
       peptide.forEach(p => { const a = anticodonFor(p.codon); if (a) [0, 1, 2].forEach(k => { paired[p.position - 1 + k] = a[k]; }); });
       const antiText = (i: number) => anti[i] ? (antiDir === '3to5' ? `3′-${anti[i]}-5′` : `5′-${anti[i]}-3′`) : '';
-      el<HTMLElement>('[data-strands]').innerHTML = strand('Coding 5′→3′', '5′', dna, '3′', from, to, new Map()) + strand('Template 3′→5′', '3′', template, '5′', from, to, new Map()) + strand('mRNA 5′→3′', '5′', rna, '3′', from, to, marks) + strand('Anticodons 3′→5′', '3′', paired.join(''), '5′', from, to, new Map());
+      el<HTMLElement>('[data-strands]').innerHTML = strand('Coding 5′→3′', '5′', dna, '3′', from, to, new Map()) + strand('Template 3′→5′', '3′', template, '5′', from, to, new Map(), true, 'bottom') + strand('mRNA 5′→3′', '5′', rna, '3′', from, to, marks, true, 'top', 'rna') + strand('Anticodons 3′→5′', '3′', paired.join(''), '5′', from, to, new Map(), true, 'bottom', 'rna');
       el<HTMLElement>('[data-chain]').innerHTML = peptide.length
-        ? peptide.map((p, i) => `<span class="dna-chip dna-chip-${p.amino.type}${i === 0 && p.codon === START_CODON ? ' dna-chip-start' : ''}" title="${escapeHtml(p.amino.name)} · codon ${p.index} · nucleotides ${p.position}–${p.position + 2} · ${anti[i] ? `tRNA anticodon ${antiText(i)}` : 'no tRNA: a release factor binds'}"><b>${p.codon}</b><span class="dna-anti${anti[i] ? '' : ' dna-anti-none'}">${anti[i] ?? 'no tRNA'}</span><i>${p.amino.letter === '*' ? 'STOP' : p.amino.abbr}</i><small>${p.amino.letter === '*' ? 'release' : `#${i + 1} · ${p.amino.letter}`}</small></span>`).join('')
+        ? peptide.map((p, i) => `<span class="dna-chip aa-${p.amino.type}${i === 0 && p.codon === START_CODON ? ' dna-chip-start' : ''}" title="${escapeHtml(p.amino.name)}, codon ${p.index}, nucleotides ${p.position}–${p.position + 2}, ${anti[i] ? `tRNA anticodon ${antiText(i)}` : 'no tRNA: a release factor binds'}"><b>${p.codon}</b><span class="dna-anti${anti[i] ? '' : ' dna-anti-none'}">${anti[i] ?? 'no tRNA'}</span><i>${p.amino.letter === '*' ? 'Stop' : p.amino.abbr}</i><small>${p.amino.letter === '*' ? 'release' : `#${i + 1} ${p.amino.letter}`}</small></span>`).join('')
         : `<p class="dna-empty">${all.length ? 'No AUG start codon in this mRNA, so nothing is translated. Untick “Begin at first AUG” to read from the first base, or add an ATG to the coding strand.' : 'Add at least three bases in this frame to form a codon.'}</p>`;
-      el<HTMLElement>('[data-chain-note]').textContent = `Codon (5′ → 3′) on top · tRNA anticodon (${antiDir === '3to5' ? '3′ → 5′' : '5′ → 3′'}) under it · amino acid below`;
+      el<HTMLElement>('[data-chain-note]').textContent = `Codon (5′ → 3′) on top, tRNA anticodon (${antiDir === '3to5' ? '3′ → 5′' : '5′ → 3′'}) under it, amino acid below`;
       const gc = gcContent(dna);
       el<HTMLElement>('[data-metrics]').innerHTML = [
         ['Length', `${dna.length.toLocaleString('en-US')} nt`],
@@ -214,7 +211,7 @@ class DnaLab extends HTMLElement {
         ['Melting temperature', dna.length <= 50 ? `${fmt(meltingTemperature(dna), 1)} °C` : 'n/a (> 50 nt)'],
         ['Stop codon', summary.terminated ? `${summary.stopCodon} at codon ${summary.stopIndex}` : peptide.length ? 'None in frame' : '—'],
       ].map(([label, value]) => `<div class="result-tile"><span>${label}</span><strong>${value}</strong></div>`).join('');
-      el<HTMLElement>('[data-status]').textContent = !peptide.length ? 'NOTHING TRANSLATED' : summary.terminated && summary.startsWithMet ? 'COMPLETE ORF' : summary.terminated ? 'STOP CODON FOUND' : 'NO STOP CODON';
+      el<HTMLElement>('[data-status]').textContent = !peptide.length ? 'Nothing translated' : summary.terminated && summary.startsWithMet ? 'Complete ORF' : summary.terminated ? 'Stop codon found' : 'No stop codon';
       const counts = composition(dna);
       const shown = (list: string[], limit: number) => list.slice(0, limit).join(' ') + (list.length > limit ? ' …' : '');
       const leftover = Math.max(0, dna.length - frame - all.length * 3);
@@ -272,60 +269,46 @@ ${scanning}
 customElements.define('dna-lab', DnaLab);
 </script>
 <style is:global>
-dna-lab textarea{display:block;width:100%;min-height:112px;padding:11px 12px;border:1px solid #ccd9d3;border-radius:10px;background:#fff;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:14px;line-height:1.55;letter-spacing:.8px;text-transform:uppercase;resize:vertical;overflow-wrap:anywhere}
-dna-lab .dna-strands{display:grid;gap:10px;padding:20px 24px 16px;background:#f5f9f4;overflow-x:auto;min-height:130px}
-dna-lab .dna-strands:empty{display:none}
-dna-lab .dna-row{display:flex;align-items:center;white-space:nowrap;width:max-content;min-width:100%}
-dna-lab .dna-row-label{position:sticky;left:0;z-index:1;flex:0 0 138px;padding-right:12px;background:#f5f9f4;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
-dna-lab .dna-seq{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:16px;line-height:1.7;letter-spacing:1px;white-space:pre;color:var(--ink)}
-dna-lab .dna-end{color:var(--muted);font-size:12px;letter-spacing:0}
-dna-lab .dna-b{font-weight:700}
-dna-lab .dna-b-A{color:#2f8a5b}
-dna-lab .dna-b-T{color:#c9582a}
-dna-lab .dna-b-G{color:#7b4b8a}
-dna-lab .dna-b-C{color:#386a95}
-dna-lab .dna-b-U{color:#9e6620}
-dna-lab .dna-dim{opacity:.32;font-weight:400}
-dna-lab .dna-start{background:#dcf1e3;border-radius:4px;box-shadow:0 0 0 2px #dcf1e3}
-dna-lab .dna-stop{background:#ffe1d3;border-radius:4px;box-shadow:0 0 0 2px #ffe1d3}
-dna-lab .dna-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:600}
-dna-lab .dna-legend span{display:inline-flex;align-items:center;gap:6px}
-dna-lab .dna-legend span:before{content:'';width:10px;height:10px;border-radius:3px;background:currentColor;flex:0 0 auto}
-dna-lab .dna-legend .dna-key-nonpolar{color:#3f8a5f}
-dna-lab .dna-legend .dna-key-polar{color:#4b86b4}
-dna-lab .dna-legend .dna-key-basic{color:#b3861d}
-dna-lab .dna-legend .dna-key-acidic{color:#d0683a}
-dna-lab .dna-legend .dna-key-stop{color:#173226}
-dna-lab .dna-chain{display:flex;flex-wrap:wrap;gap:8px;padding:18px 24px;border-top:1px solid var(--line);background:#fff;max-height:420px;overflow:auto}
-dna-lab .dna-chip{display:grid;justify-items:center;gap:1px;min-width:64px;padding:8px 9px 7px;border-radius:10px;border:1px solid #c9dacd;background:#e6f2e8;line-height:1.25;text-align:center}
-dna-lab .dna-chip b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600;letter-spacing:.6px;color:var(--muted)}
-dna-lab .dna-chip i{font-style:normal;font-family:Manrope,sans-serif;font-weight:800;font-size:15px;color:var(--ink);letter-spacing:-.2px}
-dna-lab .dna-chip small{font-size:10px;color:var(--muted);letter-spacing:.2px}
-dna-lab .dna-anti{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600;letter-spacing:.6px;color:#7b4b8a;border-top:1px dashed #b9a3c2;padding-top:1px;margin-bottom:2px}
-dna-lab .dna-anti-none{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:0;font-weight:500}
-dna-lab .dna-chip-stop .dna-anti{color:#fff;border-color:#ffffff66}
-dna-lab .dna-group{position:sticky;left:0;width:max-content;max-width:min(100%,calc(100vw - 76px));font-size:12px;font-weight:700;color:var(--ink);white-space:normal}
-dna-lab .dna-group:not(:first-child){margin-top:10px}
-dna-lab [data-translate-only][hidden]{display:none}
-dna-lab .dna-modes{margin-bottom:16px}
-dna-lab .dna-go{margin-top:16px}
-dna-lab .dna-chip-polar{background:#edf3f9;border-color:#a9c6de}
-dna-lab .dna-chip-basic{background:#fff4dd;border-color:#f0c96a}
-dna-lab .dna-chip-acidic{background:#fdeee6;border-color:#f0b391}
-dna-lab .dna-chip-stop{background:#173226;border-color:#173226}
-dna-lab .dna-chip-stop b,dna-lab .dna-chip-stop i,dna-lab .dna-chip-stop small{color:#fff}
-dna-lab .dna-chip-start{box-shadow:0 0 0 2px #2f8a5b}
-dna-lab .dna-empty{margin:0;font-size:14px;color:var(--muted);line-height:1.6}
-dna-lab .dna-compare{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fff8eb;border:1px solid #eee3cd;font-size:13px;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
-dna-lab .dna-compare:empty{display:none}
-dna-lab .dna-compare strong{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#855812}
-dna-lab .dna-compare code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
-dna-lab .dna-revcomp code{display:block;margin-top:6px;padding:10px 12px;border-radius:9px;background:#f5f9f4;border:1px solid var(--line);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;letter-spacing:.5px;color:var(--ink);overflow-wrap:anywhere;max-height:132px;overflow:auto}
-dna-lab .pill:disabled{opacity:.45;cursor:default}
-dna-lab .pill:disabled:hover{background:#fff;border-color:var(--line);color:var(--ink)}
-dna-lab .pill.selected:disabled:hover{background:#e3f0e5;border-color:var(--green);color:#226b45}
-dna-lab .check-row{margin:16px 0 2px;line-height:1.4}
-dna-lab .explanation ol{padding-left:23px;display:grid;gap:10px}
-dna-lab .explanation li strong{color:var(--ink)}
-@media(max-width:700px){dna-lab .dna-strands{padding:16px;gap:8px}dna-lab .dna-row-label{flex-basis:112px;font-size:10px}dna-lab .dna-seq{font-size:14px}dna-lab .dna-chain{padding:14px 16px;gap:6px;max-height:340px}dna-lab .dna-chip{min-width:56px;padding:7px 7px 6px}dna-lab .dna-chip i{font-size:14px}}
+dna-lab textarea { display:block; min-height:92px; font-size:17px; line-height:1.4; letter-spacing:.06em; text-transform:uppercase; resize:vertical; overflow-wrap:anywhere; }
+dna-lab .controls .small-note { margin:7px 0 0; }
+dna-lab .controls .control-label { margin-top:16px; }
+/* Strands: each base is a tile, and the backbone is a bar along the outer edge, so a base and its partner meet */
+dna-lab .dna-strands { display:grid; padding:18px 20px 16px; overflow-x:auto; min-height:180px; align-content:start; }
+dna-lab .dna-row { display:flex; align-items:center; width:max-content; min-width:100%; white-space:nowrap; }
+dna-lab .dna-row-bottom { margin:2px 0 14px; }
+dna-lab .dna-row-bottom:last-child { margin-bottom:0; }
+dna-lab .dna-row-label { position:sticky; left:-20px; z-index:1; flex:0 0 132px; align-self:stretch; display:flex; align-items:center; margin-left:-20px; padding-left:20px; box-sizing:content-box; background:var(--glass); color:var(--muted); font-size:17px; }
+dna-lab .dna-seq { font-family:var(--sans); font-size:18px; line-height:1; white-space:pre; word-spacing:2px; }
+dna-lab .dna-end { color:var(--muted); font-size:16px; word-spacing:0; }
+dna-lab .dna-b { display:inline-block; width:15px; padding:5px 0; font-weight:700; text-align:center; }
+dna-lab .dna-row-top .dna-b { border-top:4px solid var(--violet); }
+dna-lab .dna-row-bottom .dna-b { border-bottom:4px solid var(--violet); }
+dna-lab .dna-row-rna .dna-b { border-color:var(--pink-dark); }
+dna-lab .dna-b.dna-dim { background:#f3f2f4; color:var(--muted); font-weight:400; }
+dna-lab .dna-row .dna-b.dna-dim,dna-lab .dna-row .dna-b.dna-none { border-color:#cfcbd6; }
+dna-lab .dna-row .dna-b.dna-none { background:none; border-color:transparent; }
+dna-lab .dna-b.dna-start { background:var(--violet); color:#fff; }
+dna-lab .dna-b.dna-stop { background:var(--red); color:#fff; }
+/* The protein: amino acids as beads on one chain, each hanging under its codon and anticodon */
+dna-lab .dna-chain { display:flex; flex-wrap:wrap; gap:14px 0; max-height:440px; padding:16px 20px; border-top:1px solid var(--edge); overflow:auto; }
+dna-lab .dna-chip { position:relative; display:grid; justify-items:center; width:74px; line-height:1.2; text-align:center; }
+dna-lab .dna-chip b { color:var(--pink-dark); font-size:18px; font-weight:700; letter-spacing:.06em; }
+dna-lab .dna-anti { color:var(--text); font-size:18px; letter-spacing:.06em; }
+dna-lab .dna-anti-none { font-size:16px; letter-spacing:0; line-height:22px; }
+dna-lab .dna-chip i { position:relative; display:grid; place-items:center; width:54px; height:54px; margin-top:5px; border:2px solid var(--aa-line); border-radius:50%; background:var(--aa); color:var(--text); font-size:19px; font-style:normal; font-weight:800; }
+dna-lab .dna-chip:not(:last-child)::after { content:''; position:absolute; left:calc(50% + 27px); top:74px; width:20px; height:4px; background:var(--violet); }
+dna-lab .dna-chip-start:not(:last-child)::after { left:calc(50% + 33px); width:14px; }
+dna-lab .dna-chip:has(+.aa-stop)::after { display:none; }
+dna-lab .dna-chip small { margin-top:2px; color:var(--muted); font-size:16px; }
+dna-lab .dna-chip-start i { box-shadow:0 0 0 3px #fff,0 0 0 6px var(--violet); }
+dna-lab .dna-chip.aa-stop i { border:0; border-radius:0; clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%); background:var(--red); color:#fff; font-size:18px; }
+dna-lab .dna-group { position:sticky; left:0; width:max-content; max-width:min(100%,calc(100vw - 76px)); margin-bottom:8px; color:var(--violet); font-size:18px; font-weight:700; line-height:1.25; white-space:normal; }
+dna-lab .dna-group:not(:first-child) { margin-top:8px; }
+dna-lab .dna-go { margin-top:14px; }
+dna-lab .dna-empty { margin:0; color:var(--muted); }
+dna-lab .dna-compare { margin-top:14px; padding:12px 14px; background:var(--glass); border-left:4px solid var(--violet-mid); font-size:17px; line-height:1.4; overflow-wrap:anywhere; }
+dna-lab .dna-compare:empty { display:none; }
+dna-lab .dna-compare strong { display:block; margin-bottom:3px; color:var(--violet); }
+dna-lab .dna-revcomp code { display:block; max-height:132px; padding:9px 12px; background:var(--glass); border:1px solid var(--edge); font-family:var(--sans); font-size:17px; line-height:1.45; letter-spacing:.06em; overflow-wrap:anywhere; overflow:auto; }
+@media(max-width:760px) { dna-lab .dna-strands { padding:14px; } dna-lab .dna-row-label { flex-basis:104px; left:-14px; margin-left:-14px; padding-left:14px; font-size:16px; } dna-lab .dna-chain { padding:14px; } dna-lab .dna-chip { width:68px; } dna-lab .dna-chip:not(:last-child)::after { width:14px; } }
 </style>

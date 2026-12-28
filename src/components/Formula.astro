@@ -1,0 +1,5 @@
+---
+// A tool's or lesson's formula. Its data holds related formulas in one string separated by " · "; each is shown on its own.
+const { text } = Astro.props;
+---
+<div class="formula-row">{text.split(/\s+·\s+/).map(part => <div class="formula">{part}</div>)}</div>

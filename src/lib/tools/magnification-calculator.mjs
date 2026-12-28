@@ -22,7 +22,7 @@ export const definition = {
   description: 'Find actual size, image size, or magnification with correct mm-to-µm conversion, work out total microscope magnification, and size a scale bar.',
   intro: 'This calculator uses magnification = image size ÷ actual size. Enter any two of the three (image size in millimeters, actual size in micrometers, magnification) to get the third, with the mm to µm conversion done for you (1 mm = 1,000 µm) and a scale bar drawn to match. Total-magnification mode multiplies the eyepiece by the objective lens. It is for students measuring cells from micrographs and drawings in microscope lessons.',
   keywords: 'magnification calculator image size actual size scale bar micrometer millimeter eyepiece objective total magnification field of view',
-  meta: 'I = A × M · scale bars',
+  meta: 'I = A × M, scale bars',
   fields: [
     { key: 'image', label: 'Image (drawing or photo) size', unit: 'mm', value: 20, min: 0.001, max: 10000, step: 'any' },
     { key: 'mag', label: 'Magnification', unit: '×', value: 400, min: 0.01, max: 10000000, step: 'any' },
@@ -38,14 +38,16 @@ export const definition = {
     { label: 'Red blood cell: 7.5 µm drawn 7.5 mm wide', values: { image: 7.5, actual: 7.5 }, mode: 'magnification' },
     { label: '100 µm cell under the 40× objective (400×)', values: { actual: 100, mag: 400 }, mode: 'image' },
     { label: 'Bacterium: 2 µm at 1,000×', values: { actual: 2, mag: 1000 }, mode: 'image' },
-    { label: '10× eyepiece · 40× objective', values: { eyepiece: 10, objective: 40, fov: 0.45 }, mode: 'total' },
-    { label: '10× eyepiece · 4× scanning objective', values: { eyepiece: 10, objective: 4, fov: 4.5 }, mode: 'total' },
-    { label: '10× eyepiece · 100× oil immersion', values: { eyepiece: 10, objective: 100, fov: 0.18 }, mode: 'total' },
+    { label: '10× eyepiece, 40× objective', values: { eyepiece: 10, objective: 40, fov: 0.45 }, mode: 'total' },
+    { label: '10× eyepiece, 4× scanning objective', values: { eyepiece: 10, objective: 4, fov: 4.5 }, mode: 'total' },
+    { label: '10× eyepiece, 100× oil immersion', values: { eyepiece: 10, objective: 100, fov: 0.18 }, mode: 'total' },
   ],
   formula: 'Magnification = image size ÷ actual size (same units) · 1 mm = 1,000 µm · Total = eyepiece × objective',
   note: 'Always convert to one unit before dividing: multiply millimeters by 1,000 to get micrometers. Magnification itself has no units. The field-of-view presets assume a typical field number of 18 mm.',
   lesson: 'lab-measurements',
-  caption: 'A cell drawn to scale under a scale bar labeled with its real length · total mode shows how many 50 µm cells span the field of view',
+  caption: 'A cell drawn to scale under a scale bar labeled with its real length. Total mode shows how many 50 µm cells span the field of view',
+  view: '42 14 656 484',
+  narrowView: '0 14 392 650',
   diagramLabel: 'Diagram of a cell beneath a labeled scale bar, or a microscope field of view crossed by a row of 50 micrometer cells',
   controlsTitle: 'Your measurements',
   explanationTitle: 'How the conversion works',
@@ -108,34 +110,35 @@ export function explore(values, mode = 'actual') {
 
 const cellArt = (cx, cy, w) => {
   const rx = w / 2, ry = w * 0.34;
-  let out = ellipse(cx, cy, r1(rx), r1(ry), { fill: palette.mint, stroke: palette.leaf, width: 3 });
-  out += circle(r1(cx - rx * 0.28), cy, r1(ry * 0.42), { fill: palette.leafLight, stroke: palette.leafDark, width: 2 });
-  out += circle(r1(cx - rx * 0.34), r1(cy - ry * 0.08), r1(ry * 0.12), { fill: palette.leafDark, stroke: 'none', width: 0 });
-  [[0.36, -0.42], [0.55, 0.28], [0.08, 0.62], [0.22, -0.7], [0.72, -0.1]].forEach(([fx, fy]) => { out += ellipse(r1(cx + rx * fx), r1(cy + ry * fy), r1(w * 0.048), r1(w * 0.022), { fill: palette.coral, stroke: palette.coralDark, width: 1, opacity: 0.85 }); });
+  let out = ellipse(cx, cy, r1(rx), r1(ry), { fill: palette.pinkWash, stroke: palette.pinkDark, width: 3 });
+  out += circle(r1(cx - rx * 0.28), cy, r1(ry * 0.42), { fill: palette.violetPale, stroke: palette.violetDark, width: 2 });
+  out += circle(r1(cx - rx * 0.34), r1(cy - ry * 0.08), r1(ry * 0.12), { fill: palette.violetDark, stroke: 'none', width: 0 });
+  [[0.36, -0.42], [0.55, 0.28], [0.08, 0.62], [0.22, -0.7], [0.72, -0.1]].forEach(([fx, fy]) => { out += ellipse(r1(cx + rx * fx), r1(cy + ry * fy), r1(w * 0.048), r1(w * 0.022), { fill: palette.pink, stroke: palette.pinkDark, width: 1.2 }); });
   return out;
 };
 
-const panel = (x, y, label, value) => rect(x, y, 250, 54, { fill: palette.white, stroke: palette.line, width: 1.5, rx: 10 }) + text(x + 14, y + 21, label, { size: 12, anchor: 'start' }) + text(x + 14, y + 43, value, { size: 18, anchor: 'start', weight: 700, color: palette.ink });
+const panel = (x, y, label, value, w = 250) => line(x, y + 58, x + w, y + 58, { color: palette.line, width: 1.2 }) + text(x, y + 20, label, { size: 13, anchor: 'start' }) + text(x, y + 46, value, { size: 20, anchor: 'start', weight: 800, color: palette.violetDark });
 
-export function diagram(m) {
+export function diagram(m, narrow = false) {
   let out = '';
   if (m.mode === 'total') {
-    const cx = 235, cy = 262, R = 176;
+    const cx = narrow ? 196 : 235, cy = 262, R = 176;
     out += text(cx, 40, `Field of view at ${num(m.total)}×`, { size: 15, weight: 700, color: palette.ink });
-    out += circle(cx, cy, R + 10, { fill: '#22302a', stroke: 'none', width: 0 });
-    out += circle(cx, cy, R, { fill: palette.paper, stroke: palette.ink, width: 2 });
+    out += circle(cx, cy, R + 10, { fill: palette.ink, stroke: 'none', width: 0 });
+    out += circle(cx, cy, R, { fill: palette.white, stroke: palette.ink, width: 2 });
     const n = m.cells, whole = Math.floor(n), w = 2 * R / n;
     if (whole >= 1 && w >= 6) {
       const r = r1(Math.min(w * 0.46, 40));
-      for (let k = 0; k < whole; k++) out += circle(r1(cx - R + w * (k + 0.5)), cy, r, { fill: palette.mint, stroke: palette.leaf, width: 2 }) + circle(r1(cx - R + w * (k + 0.5)), cy, r1(r * 0.35), { fill: palette.leafLight, stroke: 'none', width: 0 });
+      for (let k = 0; k < whole; k++) out += circle(r1(cx - R + w * (k + 0.5)), cy, r, { fill: palette.pinkWash, stroke: palette.pinkDark, width: 2 }) + circle(r1(cx - R + w * (k + 0.5)), cy, r1(r * 0.35), { fill: palette.violet, stroke: 'none', width: 0 });
     } else if (whole >= 1) {
-      out += rect(cx - R, cy - 9, 2 * R, 18, { fill: palette.leafLight, stroke: palette.leaf, width: 1.5, rx: 9 }) + text(cx, cy - 18, `≈ ${num(whole)} cells side by side`, { size: 12, color: palette.leafDark, weight: 600 });
+      out += rect(cx - R, cy - 9, 2 * R, 18, { fill: palette.pinkWash, stroke: palette.pinkDark, width: 1.5, rx: 9 }) + text(cx, cy - 18, `≈ ${num(whole)} cells side by side`, { size: 12, color: palette.violetDark, weight: 600 });
     } else {
-      out += ellipse(cx, cy, R * 1.6, R * 1.1, { fill: palette.mint, stroke: palette.leaf, width: 3, opacity: 0.6 }) + text(cx, cy - R * 0.6, 'one 50 µm cell overflows the field', { size: 12, color: palette.leafDark, weight: 600 });
+      out += ellipse(cx, cy, R * 1.6, R * 1.1, { fill: palette.pinkWash, stroke: palette.pinkDark, width: 3, opacity: 0.6 }) + text(cx, cy - R * 0.6, 'one 50 µm cell overflows the field', { size: 12, color: palette.violetDark, weight: 600 });
     }
-    out += line(cx - R, cy + R * 0.55, cx + R, cy + R * 0.55, { color: palette.coralDark, width: 1.5, dash: '5 4' }) + line(cx - R, cy + R * 0.55 - 8, cx - R, cy + R * 0.55 + 8, { color: palette.coralDark, width: 1.5 }) + line(cx + R, cy + R * 0.55 - 8, cx + R, cy + R * 0.55 + 8, { color: palette.coralDark, width: 1.5 });
-    out += text(cx, cy + R * 0.55 + 20, `${num(m.fovUm)} µm = ${num(m.fov)} mm`, { size: 13, weight: 700, color: palette.coralDark });
-    out += text(cx, cy + R + 36, 'Each green disc is a 50 µm cell', { size: 12 });
+    out += line(cx - R, cy + R * 0.55, cx + R, cy + R * 0.55, { color: palette.violetDark, width: 1.5, dash: '5 4' }) + line(cx - R, cy + R * 0.55 - 8, cx - R, cy + R * 0.55 + 8, { color: palette.violetDark, width: 1.5 }) + line(cx + R, cy + R * 0.55 - 8, cx + R, cy + R * 0.55 + 8, { color: palette.violetDark, width: 1.5 });
+    out += text(cx, cy + R * 0.55 + 20, `${num(m.fovUm)} µm = ${num(m.fov)} mm`, { size: 13, weight: 700, color: palette.violetDark });
+    out += text(cx, cy + R + 36, 'Each pink disc is a 50 µm cell', { size: 12 });
+    if (narrow) return out + panel(8, 496, 'Eyepiece × objective', `${num(m.eyepiece)}× × ${num(m.objective)}×`, 176) + panel(208, 496, 'Total magnification', `${num(m.total)}×`, 176) + panel(8, 566, 'Field diameter', `${num(m.fovUm)} µm`, 176) + panel(208, 566, 'Cells across (50 µm)', `≈ ${fmt(m.cells, 1)}`, 176);
     out += panel(440, 92, 'Eyepiece × objective', `${num(m.eyepiece)}× × ${num(m.objective)}×`);
     out += panel(440, 158, 'Total magnification', `${num(m.total)}×`);
     out += panel(440, 224, 'Field diameter', `${num(m.fovUm)} µm`);
@@ -144,22 +147,24 @@ export function diagram(m) {
     out += text(565, 398, 'detail but a narrower field of view', { size: 12 });
     return out;
   }
-  const cx = 230, cy = 240, W = 320;
+  const cx = narrow ? 196 : 230, cy = narrow ? 200 : 240, W = 320;
   out += text(cx, 40, `A ${num(m.actual)} µm cell at ${num(m.mag)}×`, { size: 15, weight: 700, color: palette.ink });
   out += cellArt(cx, cy, W);
-  out += line(cx - W / 2, cy - W * 0.34 - 22, cx + W / 2, cy - W * 0.34 - 22, { color: palette.muted, width: 1, dash: '4 4' }) + text(cx, cy - W * 0.34 - 30, `actual width ${num(m.actual)} µm · image ${num(m.image / 1000)} mm`, { size: 12 });
+  out += line(cx - W / 2, cy - W * 0.34 - 22, cx + W / 2, cy - W * 0.34 - 22, { color: palette.muted, width: 1, dash: '4 4' }) + text(cx, cy - W * 0.34 - 30, `actual width ${num(m.actual)} µm, image ${num(m.image / 1000)} mm`, { size: 12 });
   const barPx = r1(W * m.bar / m.actual), bx = r1(cx - barPx / 2), by = cy + W * 0.34 + 44;
   out += line(bx, by, bx + barPx, by, { color: palette.ink, width: 6, cap: 'butt' }) + line(bx, by - 9, bx, by + 9, { color: palette.ink, width: 2 }) + line(bx + barPx, by - 9, bx + barPx, by + 9, { color: palette.ink, width: 2 });
   out += text(cx, by + 26, `${num(m.bar)} µm`, { size: 14, weight: 700, color: palette.ink });
   out += text(cx, by + 46, `drawn ${num(m.barMm)} mm long at ${num(m.mag)}×`, { size: 12 });
-  out += panel(440, 92, 'Actual size', `${num(m.actual)} µm`);
-  out += panel(440, 158, 'Image size', `${num(m.image / 1000)} mm (${num(m.image)} µm)`);
-  out += panel(440, 224, 'Magnification', `${num(m.mag)}×`);
+  const px = narrow ? 190 : 440, dy = narrow ? 326 : 0, w = narrow ? 194 : 250;
+  out += panel(px, 92 + dy, 'Actual size', `${num(m.actual)} µm`, w);
+  out += panel(px, 158 + dy, 'Image size', `${num(m.image / 1000)} mm (${num(m.image)} µm)`, w);
+  out += panel(px, 224 + dy, 'Magnification', `${num(m.mag)}×`, w);
   // The I / A × M formula triangle: cover the unknown to read the formula.
-  const tri = [[500, 440], [630, 440], [565, 330]];
-  out += polygon(tri, { fill: palette.cream, stroke: palette.sun, width: 2 }) + line(511, 400, 619, 400, { color: palette.sun, width: 2 });
-  out += text(565, 384, 'I', { size: 20, weight: 700, color: palette.ink }) + text(540, 428, 'A', { size: 18, weight: 700, color: palette.ink }) + text(590, 428, 'M', { size: 18, weight: 700, color: palette.ink }) + text(565, 424, '×', { size: 14, color: palette.muted });
-  out += text(565, 466, 'I = A × M · cover the unknown to read it', { size: 12 });
-  out += text(565, 484, 'I image · A actual · M magnification', { size: 12 });
+  const tx = narrow ? 84 : 565, ty = narrow ? 104 : 0;
+  out += polygon([[tx - 65, 440 + ty], [tx + 65, 440 + ty], [tx, 330 + ty]], { fill: palette.pinkWash, stroke: palette.pink, width: 2 }) + line(tx - 41, 400 + ty, tx + 41, 400 + ty, { color: palette.pink, width: 2 }) + line(tx, 400 + ty, tx, 440 + ty, { color: palette.pink, width: 2 });
+  out += text(tx, 388 + ty, 'I', { size: 20, weight: 700, color: palette.ink }) + text(tx - 24, 428 + ty, 'A', { size: 18, weight: 700, color: palette.ink }) + text(tx + 24, 428 + ty, 'M', { size: 18, weight: 700, color: palette.ink });
+  if (narrow) return out + text(tx, 466 + ty, 'I = A × M', { size: 12 });
+  out += text(tx, 466, 'I = A × M: cover the unknown to read it', { size: 12 });
+  out += text(tx, 484, 'I image, A actual, M magnification', { size: 12 });
   return out;
 }

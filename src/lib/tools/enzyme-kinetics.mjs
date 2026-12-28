@@ -24,7 +24,7 @@ export const definition = {
   h1: 'Michaelis-Menten calculator for enzyme kinetics',
   intro: 'This enzyme kinetics calculator uses the Michaelis–Menten equation, V = Vmax [S] ÷ (Km + [S]), to find the reaction rate from the maximum rate Vmax, the Michaelis constant Km and the substrate concentration [S]. It draws the saturation curve, marks Km at half of Vmax, and shows how a competitive inhibitor raises the apparent Km while a noncompetitive inhibitor lowers the apparent Vmax. It is for biology and biochemistry students learning how enzymes respond to substrate and to inhibitors.',
   keywords: 'michaelis menten vmax km substrate concentration reaction rate competitive noncompetitive inhibitor saturation curve',
-  meta: 'Saturation curve · inhibitors',
+  meta: 'Saturation curve, inhibitors',
   fields: [
     { key: 'vmax', label: 'Maximum rate Vmax', unit: 'µmol/min', value: 100, min: 0.001, max: 1000000, step: 'any' },
     { key: 'km', label: 'Michaelis constant Km', unit: 'mM', value: 2, min: 0.001, max: 1000000, step: 'any' },
@@ -45,7 +45,9 @@ export const definition = {
   formula: 'V = Vmax [S] / (Km + [S])',
   note: 'Units are illustrative (mM and µmol/min); any consistent units work. A competitive inhibitor raises the apparent Km to Km(1 + [I]/Ki) and leaves Vmax unchanged; a pure noncompetitive inhibitor lowers the apparent Vmax to Vmax/(1 + [I]/Ki) and leaves Km unchanged.',
   lesson: 'enzymes',
-  caption: 'Rate against substrate concentration · dashed guides mark Km and ½ Vmax · the faint curve is the uninhibited enzyme',
+  caption: 'Rate against substrate concentration. Dashed guides mark Km and ½ Vmax; the faint curve is the uninhibited enzyme',
+  view: '10 14 690 460',
+  narrowView: '-8 6 400 430',
   diagramLabel: 'Michaelis–Menten saturation curve of reaction rate against substrate concentration with the current point, Km, and half of Vmax marked',
   controlsTitle: 'Your enzyme',
   explanationTitle: 'How the equation works',
@@ -91,26 +93,26 @@ export function explore(values, mode = 'none') {
   return { metrics, steps, model: { mode, vmax, km, s, i, ki, alpha, kmApp, vmaxApp, v, v0 } };
 }
 
-export function diagram(m) {
+export function diagram(m, narrow = false) {
   const inhibited = m.mode !== 'none';
   const xMax = nice(Math.max(m.s * 1.25, 6 * m.kmApp, 6 * m.km));
   const yMax = nice(m.vmax * 1.12);
-  const box = { left: 90, top: 64, width: 590, height: 350 };
+  const box = narrow ? { left: 62, top: 76, width: 318, height: 300 } : { left: 90, top: 64, width: 590, height: 350 };
   const c = chart({ box, x: [0, xMax], y: [0, yMax], xLabel: 'Substrate concentration [S] (mM)', yLabel: 'Reaction rate V (µmol/min)', xTicks: 4, yTicks: 4, xFormat: short, yFormat: short });
   let out = c.grid;
   const plain = x => m.vmax * x / (m.km + x), app = x => m.vmaxApp * x / (m.kmApp + x);
   const round = pts => pts.map(p => p.map(r1));
-  const mainColor = inhibited ? palette.coral : palette.leaf, mainDark = inhibited ? palette.coralDark : palette.leafDark;
+  const mainColor = inhibited ? palette.red : palette.violet, mainDark = inhibited ? palette.redDark : palette.violetDark;
   // With [I] = 0 the inhibited curve coincides with the uninhibited one, so the comparison guides are drawn only when the inhibitor actually shifts it.
   const comparison = inhibited && m.alpha > 1;
   if (comparison) {
-    out += polyline(round(curve(plain, [0, xMax], c.px, c.py, 160)), { stroke: palette.leafLight, width: 2.5, dash: '7 5' });
-    if (m.km <= xMax) out += line(r1(c.px(m.km)), r1(c.py(0)), r1(c.px(m.km)), r1(c.py(m.vmax / 2)), { color: palette.leafLight, width: 1.5, dash: '3 4' });
+    out += polyline(round(curve(plain, [0, xMax], c.px, c.py, 160)), { stroke: palette.violetPale, width: 2.5, dash: '7 5' });
+    if (m.km <= xMax) out += line(r1(c.px(m.km)), r1(c.py(0)), r1(c.px(m.km)), r1(c.py(m.vmax / 2)), { color: palette.violetPale, width: 1.5, dash: '3 4' });
     if (m.mode === 'noncompetitive') {
       const vy0 = r1(c.py(m.vmax));
-      out += line(box.left, vy0, box.left + box.width, vy0, { color: palette.leafLight, width: 1.5, dash: '3 4' });
+      out += line(box.left, vy0, box.left + box.width, vy0, { color: palette.violetPale, width: 1.5, dash: '3 4' });
       // Label the uninhibited ceiling only when it sits clear of the apparent-Vmax label drawn below it.
-      if (c.py(m.vmaxApp) - c.py(m.vmax) >= 14) out += text(box.left + box.width - 6, vy0 - 6, `Vmax without inhibitor = ${short(m.vmax)}`, { size: 12, anchor: 'end', color: palette.leafDark });
+      if (c.py(m.vmaxApp) - c.py(m.vmax) >= 14) out += text(box.left + box.width - 6, vy0 - 6, `Vmax without inhibitor = ${short(m.vmax)}`, { size: 12, anchor: 'end', color: palette.violetDark });
     }
   }
   out += polyline(round(curve(app, [0, xMax], c.px, c.py, 160)), { stroke: mainColor, width: 3.5 });
@@ -120,20 +122,20 @@ export function diagram(m) {
   out += text(box.left + box.width - 6, vy - 6, `${inhibited ? 'apparent ' : ''}Vmax = ${short(m.vmaxApp)}`, { size: 12, anchor: 'end', color: palette.ink, weight: 600 });
   const kx = r1(c.px(m.kmApp)), hy = r1(c.py(m.vmaxApp / 2));
   if (m.kmApp <= xMax) {
-    out += line(kx, r1(c.py(0)), kx, hy, { color: palette.plum, width: 1.5, dash: '5 4' }) + line(box.left, hy, kx, hy, { color: palette.plum, width: 1.5, dash: '5 4' });
-    out += text(kx + 6, r1((c.py(0) + hy) / 2), `${inhibited ? 'apparent ' : ''}Km = ${short(m.kmApp)} mM`, { size: 12, anchor: 'start', color: palette.plum, weight: 600 });
-    out += text(box.left + 6, hy - 6, '½ Vmax', { size: 12, anchor: 'start', color: palette.plum, weight: 600 });
+    out += line(kx, r1(c.py(0)), kx, hy, { color: palette.pinkDark, width: 1.5, dash: '5 4' }) + line(box.left, hy, kx, hy, { color: palette.pinkDark, width: 1.5, dash: '5 4' });
+    out += text(kx + 6, r1(c.py(0) - 14), `${inhibited ? 'apparent ' : ''}Km = ${short(m.kmApp)} mM`, { size: 12, anchor: 'start', color: palette.pinkDark, weight: 600 });
+    out += text(box.left + 6, hy - 6, '½ Vmax', { size: 12, anchor: 'start', color: palette.pinkDark, weight: 600 });
   }
   // Current operating point.
   const px = r1(c.px(m.s)), py = r1(c.py(m.v)), leftSide = px < box.left + box.width / 2;
   out += circle(px, py, 7, { fill: palette.white, stroke: mainDark, width: 3 });
-  out += text(leftSide ? px + 12 : px - 12, py - 12, `[S] = ${short(m.s)} mM · V = ${short(m.v)}`, { size: 12, anchor: leftSide ? 'start' : 'end', color: mainDark, weight: 700 });
+  out += text(leftSide ? px + 4 : px - 12, py + (leftSide ? 30 : -14), `[S] = ${short(m.s)} mM, V = ${short(m.v)}`, { size: 12, anchor: leftSide ? 'start' : 'end', color: mainDark, weight: 700 });
   // Legend and mode title.
   const legend = [];
-  if (comparison) legend.push([palette.leaf, 'Uninhibited (for comparison)']);
-  if (inhibited) legend.push([mainColor, `With ${MODE_LABEL[m.mode].toLowerCase()} · [I]/Ki = ${short(m.i / m.ki)}${comparison ? '' : ' (no inhibition)'}`]);
-  else legend.push([palette.leaf, 'Michaelis–Menten curve']);
-  legend.forEach(([color, label], k) => { const x = box.left + k * 236; out += line(x, 34, x + 28, 34, { color, width: 3.5 }) + text(x + 36, 38, label, { size: 12, anchor: 'start', color: palette.ink }); });
-  if (!inhibited) out += rect(box.left + 300, 22, 250, 24, { fill: palette.mint, stroke: palette.leaf, width: 1, rx: 6 }) + text(box.left + 425, 38, `Vmax = ${short(m.vmax)} · Km = ${short(m.km)} mM`, { size: 12, weight: 600, color: palette.leafDark });
+  if (comparison) legend.push([palette.violet, 'Uninhibited (for comparison)']);
+  if (inhibited) legend.push([mainColor, `With ${MODE_LABEL[m.mode].toLowerCase()}, [I]/Ki = ${short(m.i / m.ki)}${comparison ? '' : ' (no inhibition)'}`]);
+  else legend.push([palette.violet, 'Michaelis–Menten curve']);
+  legend.forEach(([color, label], k) => { const x = box.left + (narrow ? 0 : k * 236), y = narrow ? 30 + k * 22 : 34; out += line(x, y, x + 28, y, { color, width: 3.5 }) + text(x + 36, y + 4, label, { size: 12, anchor: 'start', color: palette.ink }); });
+  if (!inhibited) out += text(box.left + (narrow ? 36 : box.width), narrow ? 56 : 38, `Vmax = ${short(m.vmax)}, Km = ${short(m.km)} mM`, { size: 12, weight: 600, anchor: narrow ? 'start' : 'end', color: palette.violetDark });
   return out;
 }

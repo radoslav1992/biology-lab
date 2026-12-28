@@ -1,0 +1,38 @@
+/* Paper: black on white, no page chrome. Worksheets, activities, answer keys, diagrams and the label quiz all print. */
+@media print {
+  @page { size:A4 portrait; margin:10mm; }
+  :root { --violet:#000; --muted:#333; --edge:#999; --control:#777; --text:#000; }
+  body { font-size:11.5pt; line-height:1.4; background:#fff; }
+  main { max-width:none; padding:0; }
+  .no-print,.site-header,.site-footer,.skip,.breadcrumb,.page-head,.tool-head,.tool-about,.controls,.canvas-top,.graph-caption,.explanation,.tabs,.related,.page-jump,.next-step,.related-tools,.worksheet-controls,.catalog-controls { display:none!important; }
+  .workbench { display:block; border:0; }
+  .graph svg { max-height:none; }
+  .net-paper svg { max-height:none; min-height:0; width:100%!important; height:auto!important; }
+
+  .faq-section { display:block; break-before:page; margin:0; }
+  .faq-item { break-inside:avoid; border:0!important; }
+  .faq-item::details-content { display:block; content-visibility:visible; }
+  .faq-indicator { display:none; }
+
+  main:has(.article) .article { max-width:none; }
+  .fact-table thead th,.record-table thead th { background:none; }
+
+  .activity-sheet { max-width:none; padding:0; font-size:9.8pt; line-height:1.3; }
+  .activity-head { display:block; margin-bottom:5px; padding-bottom:5px; border-bottom:1px solid #000; }
+  .activity-head h1 { font-size:18pt; }
+  .activity-topic { font-size:9pt; }
+  .name-lines { grid-template-columns:2fr 1fr 1fr; gap:18px; margin-top:7px; font-size:9pt; }
+  .name-lines span { padding-top:5px; border-color:#777; }
+  .activity-sheet p,.activity-goal,.activity-meta,.activity-steps li { margin-bottom:3px; font-size:9.8pt; line-height:1.3; }
+  .activity-sheet h2 { margin:7px 0 3px; font-size:12pt; }
+  .activity-steps,.activity-questions { margin:0; padding-left:18px; }
+  .activity-steps li { margin-bottom:1px; }
+  .activity-questions li { margin-bottom:3px; break-inside:avoid; }
+  .activity-questions p { margin-bottom:1px; }
+  .write-lines span { height:5.2mm; border-color:#aaa; }
+  .record-wrap { margin:4px 0; overflow:visible; }
+  .record-table { font-size:9pt; }
+  .record-table th,.record-table td { padding:2px 6px; border-color:#999; }
+  .record-table td { height:5.6mm; }
+  .activity-foot { margin-top:5px; font-size:8pt; }
+}

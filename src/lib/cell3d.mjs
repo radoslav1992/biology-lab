@@ -23,10 +23,10 @@ const extra = (kind, name) => {
 // the 2D diagram, the organelle chart on /cells/, and the nucleus entry for the nucleolus.
 const nucleusFn = organelles.nucleus.functions.find(f => f[0] === 'Builds ribosome parts');
 export const NON_ATLAS = {
-  nucleolus: { name: 'Nucleolus', chart: 'Nucleolus', type: 'Region inside the nucleus · no membrane', intro: `${nucleusFn[1]}. It sits inside the nucleus and has no membrane of its own.`, href: '/cells/nucleus/', cta: 'Open the nucleus page' },
+  nucleolus: { name: 'Nucleolus', chart: 'Nucleolus', type: 'Region inside the nucleus, no membrane', intro: `${nucleusFn[1]}. It sits inside the nucleus and has no membrane of its own.`, href: '/cells/nucleus/', cta: 'Open the nucleus page' },
   centrioles: { name: 'Centrioles', chart: 'Centrioles', extra: ['animal', 'Centrioles'], href: '/cells/#organelle-chart', cta: 'See the organelle chart' },
   // The glycolysis numbers are the mitochondrion entry's own (2 ATP in the cytoplasm, about 28 more in the mitochondrion).
-  cytoplasm: { name: 'Cytoplasm', chart: 'Cytoplasm', type: 'Cell fluid · no membrane', intro: 'The cytoplasm is the fluid that fills the cell around the organelles, where glycolysis and many other reactions happen. Glycolysis there yields just 2 ATP per glucose; the mitochondria make about 28 more.', href: '/learn/cellular-respiration/', cta: 'Read the lesson: cellular respiration' },
+  cytoplasm: { name: 'Cytoplasm', chart: 'Cytoplasm', type: 'Cell fluid, no membrane', intro: 'The cytoplasm is the fluid that fills the cell around the organelles, where glycolysis and many other reactions happen. Glycolysis there yields just 2 ATP per glucose; the mitochondria make about 28 more.', href: '/learn/cellular-respiration/', cta: 'Read the lesson: cellular respiration' },
   'cell-wall': { name: 'Cell wall', chart: 'Cell wall', extra: ['plant', 'Cell wall'], href: '/cells/cell-membrane/', cta: 'Compare with the cell membrane' },
   'central-vacuole': { name: 'Central vacuole', chart: 'Vacuole', extra: ['plant', 'Central vacuole'], href: '/cells/#organelle-chart', cta: 'See the organelle chart' },
 };
@@ -39,9 +39,9 @@ const ER_PARTS = {
 
 // Colors follow the 2D CellDiagram palette (used for the list swatches and the labels).
 export const COLORS = {
-  nucleus: '#7b4b8a', nucleolus: '#5b2f6b', 'rough-er': '#4b86b4', 'smooth-er': '#8dbbe0', ribosome: '#173226',
-  'golgi-apparatus': '#356a94', mitochondrion: '#f6c453', lysosome: '#e2703a', centrioles: '#c9bc94', cytoplasm: '#f1dfa6',
-  'cell-membrane': '#2f8a5b', chloroplast: '#4caf6e', 'cell-wall': '#226b45', 'central-vacuole': '#a9c6de',
+  nucleus: '#8568c4', nucleolus: '#34206b', 'rough-er': '#6f83d6', 'smooth-er': '#a9baf0', ribosome: '#34206b',
+  'golgi-apparatus': '#a92f63', mitochondrion: '#e0568f', lysosome: '#e8694a', centrioles: '#c9c2d6', cytoplasm: '#fbd3e4',
+  'cell-membrane': '#ea7dab', chloroplast: '#37a99c', 'cell-wall': '#0b7f78', 'central-vacuole': '#7fb2e6',
 };
 // Names that read better in a list than the atlas title (plural where the model shows many).
 const LIST_NAMES = { mitochondrion: 'Mitochondria', ribosome: 'Ribosomes', lysosome: 'Lysosomes', chloroplast: 'Chloroplasts' };

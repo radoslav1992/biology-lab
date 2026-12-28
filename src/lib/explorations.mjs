@@ -56,8 +56,9 @@ export function explore(slug, values, mode) {
   validateFields(tool, values, md);
   return m.explore(values, md);
 }
-export function explorationDiagram(slug, model) {
+/** SVG markup for a model. `narrow` asks for the phone arrangement, drawn for the tool's `narrowView` box instead of `view`. */
+export function explorationDiagram(slug, model, narrow = false) {
   const m = bySlug.get(slug);
   if (!m) throw new Error('Unknown tool.');
-  return m.diagram(model);
+  return m.diagram(model, narrow);
 }

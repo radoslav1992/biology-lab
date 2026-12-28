@@ -16,7 +16,7 @@ export const definition = {
   description: 'Simulate prey and predator populations with the Lotka–Volterra equations: set the four rates, watch the boom-and-bust cycles, and find the equilibrium point.',
   intro: 'This simulator solves the Lotka–Volterra equations, dx/dt = αx − βxy for the prey and dy/dt = δxy − γy for the predators. Set the starting populations and the four rates (prey growth α, predation β, predator efficiency δ and predator death γ) and it plots both populations over time, with the equilibrium at γ ÷ δ prey and α ÷ β predators. It is for ecology students studying predator–prey cycles such as the lynx and the snowshoe hare.',
   keywords: 'lotka volterra predator prey cycle lynx hare oscillation equilibrium population dynamics differential equations',
-  meta: 'RK4 simulation · cycle period',
+  meta: 'RK4 simulation, cycle period',
   fields: [
     field('prey0', 'Starting prey x₀', '', 50, 0.01, 10000),
     field('predators0', 'Starting predators y₀', '', 8, 0.01, 10000),
@@ -34,7 +34,9 @@ export const definition = {
   formula: 'dx/dt = αx − βxy   ·   dy/dt = δxy − γy',
   note: 'x = prey, y = predators. Without predators the prey grow exponentially; without prey the predators die off exponentially. The equilibrium is x* = γ/δ prey and y* = α/β predators. Pick the time unit (weeks, years) and population unit (animals, thousands) that fit your case.',
   lesson: 'population-growth',
-  caption: 'Green: prey · Orange: predators · dashed lines: the equilibrium the populations cycle around',
+  caption: 'Violet: prey. Red: predators. Dashed lines: the equilibrium the populations cycle around',
+  view: '4 10 698 470',
+  narrowView: '-8 6 400 420',
   diagramLabel: 'Time-series chart of prey and predator populations oscillating around their equilibrium values',
   controlsTitle: 'Your rates',
   explanationTitle: 'Reading the cycles',
@@ -82,19 +84,18 @@ export function explore(values) {
 const niceMax = v => { const m = Math.max(1e-9, v) * 1.06; const mag = 10 ** Math.floor(Math.log10(m)); return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(s => s * mag >= m) || 10) * mag; };
 const niceTicks = max => [6, 5, 4, 8, 10, 3].find(n => Math.abs(max / n - Math.round(max / n)) < 1e-9) || 5;
 
-export function diagram(m) {
+export function diagram(m, narrow = false) {
   const yMax = niceMax(Math.max(m.maxPrey, m.maxPredators, m.equilibrium.prey, m.equilibrium.predators));
-  const box = { left: 84, top: 58, width: 596, height: 364 };
+  const box = narrow ? { left: 62, top: 64, width: 318, height: 300 } : { left: 84, top: 58, width: 596, height: 364 };
   const c = chart({ box, x: [0, m.duration], y: [0, yMax], xTicks: niceTicks(m.duration), yTicks: 5, xLabel: 'Time (units of your choice)', yLabel: 'Population size', xFormat: v => fmt(v, m.duration < 12 ? 1 : 0), yFormat: v => fmt(v, yMax < 10 ? 2 : yMax < 100 ? 1 : 0) });
   let out = c.grid;
   const clampY = v => Math.min(yMax, Math.max(0, v));
-  out += line(box.left, c.py(clampY(m.equilibrium.prey)), box.left + box.width, c.py(clampY(m.equilibrium.prey)), { color: palette.leafDark, width: 1.5, dash: '7 6', opacity: 0.7 });
-  out += line(box.left, c.py(clampY(m.equilibrium.predators)), box.left + box.width, c.py(clampY(m.equilibrium.predators)), { color: palette.coralDark, width: 1.5, dash: '7 6', opacity: 0.7 });
-  out += polyline(m.series.map(([t, x]) => [c.px(t), c.py(clampY(x))]), { stroke: palette.leaf, width: 3 });
-  out += polyline(m.series.map(([t, , y]) => [c.px(t), c.py(clampY(y))]), { stroke: palette.coral, width: 3 });
-  out += rect(box.left, 16, 336, 26, { fill: palette.white, stroke: palette.line, width: 1, rx: 6 });
-  out += line(box.left + 12, 29, box.left + 32, 29, { color: palette.leaf, width: 3 }) + text(box.left + 38, 33, `Prey · x* = ${fmt(m.equilibrium.prey, 2)}`, { size: 12, anchor: 'start', color: palette.ink });
-  out += line(box.left + 158, 29, box.left + 178, 29, { color: palette.coral, width: 3 }) + text(box.left + 184, 33, `Predators · y* = ${fmt(m.equilibrium.predators, 2)}`, { size: 12, anchor: 'start', color: palette.ink });
-  out += text(box.left + box.width, 33, `prey ${fmt(m.minPrey, 1)}–${fmt(m.maxPrey, 1)} · predators ${fmt(m.minPredators, 1)}–${fmt(m.maxPredators, 1)}`, { size: 12, anchor: 'end' });
+  out += line(box.left, c.py(clampY(m.equilibrium.prey)), box.left + box.width, c.py(clampY(m.equilibrium.prey)), { color: palette.violetDark, width: 1.5, dash: '7 6', opacity: 0.7 });
+  out += line(box.left, c.py(clampY(m.equilibrium.predators)), box.left + box.width, c.py(clampY(m.equilibrium.predators)), { color: palette.redDark, width: 1.5, dash: '7 6', opacity: 0.7 });
+  out += polyline(m.series.map(([t, x]) => [c.px(t), c.py(clampY(x))]), { stroke: palette.violet, width: 3 });
+  out += polyline(m.series.map(([t, , y]) => [c.px(t), c.py(clampY(y))]), { stroke: palette.red, width: 3 });
+  out += line(box.left, 29, box.left + 22, 29, { color: palette.violet, width: 3 }) + text(box.left + 30, 33, `Prey, x* = ${fmt(m.equilibrium.prey, 2)}`, { size: 12, anchor: 'start', color: palette.ink });
+  out += line(box.left + 158, 29, box.left + 178, 29, { color: palette.red, width: 3 }) + text(box.left + 184, 33, `Predators, y* = ${fmt(m.equilibrium.predators, 2)}`, { size: 12, anchor: 'start', color: palette.ink });
+  out += text(narrow ? box.left : box.left + box.width, narrow ? 54 : 33, `prey ${fmt(m.minPrey, 1)}–${fmt(m.maxPrey, 1)}, predators ${fmt(m.minPredators, 1)}–${fmt(m.maxPredators, 1)}`, { size: 12, anchor: narrow ? 'start' : 'end' });
   return out;
 }

@@ -1,0 +1,23 @@
+---
+// The home page's artwork: a stained dicot stem drawn by scripts/stem-section.mjs, with its tissues named.
+// The labels are an SVG in the drawing's own coordinates, so they stay on their tissues at every size.
+const labels = [ // name, height of the label, end of the leader line on the tissue
+  ['Epidermis', -196, [-630, -112]], ['Cortex', -150, [-560, -92]], ['Phloem', -104, [-487, -46]],
+  ['Cambium', -58, [-459, -30]], ['Xylem', -12, [-392, -26]], ['Pith', 34, [-236, 44]],
+];
+const X = -150;
+---
+<figure class="stem"><img src="/img/stem-section-900.webp" srcset="/img/stem-section-900.webp 1x, /img/stem-section-1350.webp 1.5x" width="900" height="800" alt="Cross-section of a dicot stem: a ring of vascular bundles between the green outer tissue and the large pale cells of the pith" fetchpriority="high" decoding="async"/><svg viewBox="-664 -400 900 800" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+  {labels.map(([, y, [tx, ty]]) => <><path class="leader-case" d={`M${X - 8} ${y - 7}L${tx} ${ty}`}/><path class="leader" d={`M${X - 8} ${y - 7}L${tx} ${ty}`}/><circle cx={tx} cy={ty} r="4.4"/></>)}
+  {labels.map(([name, y]) => <text x={X} y={y}>{name}</text>)}
+</svg></figure>
+<style>
+.stem{position:relative;margin:0;overflow:hidden}
+.stem img,.stem svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stem img{object-fit:cover;object-position:left center}
+.stem text{font:800 25px/1 var(--sans);fill:var(--violet);paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round}
+.leader-case{stroke:#fff;stroke-width:4.6}
+.leader{stroke:var(--violet);stroke-width:1.6}
+.stem circle{fill:var(--violet);stroke:#fff;stroke-width:2}
+@media(max-width:900px){.stem svg{display:none}}
+</style>

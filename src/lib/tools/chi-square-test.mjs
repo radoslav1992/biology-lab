@@ -10,7 +10,7 @@ const CLASS_NAMES = {
   '1:2:1': ['homozygous (one parent type)', 'heterozygous (intermediate)', 'homozygous (other parent type)'],
   '9:3:3:1': ['both traits dominant', 'first dominant, second recessive', 'first recessive, second dominant', 'both traits recessive'],
 };
-const SHORT = { '3:1': ['Dominant', 'Recessive'], '1:1': ['Class 1', 'Class 2'], '1:2:1': ['Homozygous 1', 'Heterozygous', 'Homozygous 2'], '9:3:3:1': ['Dom · Dom', 'Dom · rec', 'rec · Dom', 'rec · rec'] };
+const SHORT = { '3:1': ['Dominant', 'Recessive'], '1:1': ['Class 1', 'Class 2'], '1:2:1': ['Homozygous 1', 'Heterozygous', 'Homozygous 2'], '9:3:3:1': ['Dom + Dom', 'Dom + rec', 'rec + Dom', 'rec + rec'] };
 const field = (key, label, value) => ({ key, label, value, min: 0, max: 1000000, step: 1 });
 
 export const definition = {
@@ -22,12 +22,12 @@ export const definition = {
   description: 'Test whether observed offspring counts fit a 3:1, 1:1, 1:2:1 or 9:3:3:1 Mendelian ratio: χ², degrees of freedom, critical value, p-value and verdict.',
   intro: 'This calculator runs a chi-square goodness-of-fit test on a genetic cross. Choose the expected ratio (3 : 1, 1 : 1, 1 : 2 : 1 or 9 : 3 : 3 : 1), enter the observed count for each phenotype class, and it finds the expected counts, χ² = Σ (O − E)² ÷ E, the degrees of freedom (classes − 1), the critical value at α = 0.05 and the p-value. It is for genetics students checking whether real offspring counts fit a Mendelian ratio.',
   keywords: 'chi square goodness of fit mendel expected observed critical value p value degrees of freedom',
-  meta: 'Goodness of fit · α = 0.05',
+  meta: 'Goodness of fit, α = 0.05',
   fields: [
-    field('o1', 'Observed count · class 1', 705),
-    field('o2', 'Observed count · class 2', 224),
-    field('o3', 'Observed count · class 3', 0),
-    field('o4', 'Observed count · class 4', 0),
+    field('o1', 'Observed count, class 1', 705),
+    field('o2', 'Observed count, class 2', 224),
+    field('o3', 'Observed count, class 3', 0),
+    field('o4', 'Observed count, class 4', 0),
   ],
   modes: [['3:1', '3 : 1 (monohybrid F₂)'], ['1:1', '1 : 1 (test cross)'], ['1:2:1', '1 : 2 : 1 (incomplete dominance)'], ['9:3:3:1', '9 : 3 : 3 : 1 (dihybrid F₂)']],
   fieldsByMode: { '3:1': ['o1', 'o2'], '1:1': ['o1', 'o2'], '1:2:1': ['o1', 'o2', 'o3'], '9:3:3:1': ['o1', 'o2', 'o3', 'o4'] },
@@ -43,7 +43,9 @@ export const definition = {
   formula: 'χ² = Σ (O − E)² / E',
   note: 'Expected counts come from the chosen ratio and your total. Compare χ² with the α = 0.05 critical value for df = classes − 1. Use whole-number counts; the test is most reliable when every expected count is at least 5.',
   lesson: 'mendelian-inheritance',
-  caption: 'Green: observed counts · Orange: expected counts from the ratio',
+  caption: 'Dark violet: observed counts. Pale violet: expected counts from the ratio',
+  view: '4 8 690 472',
+  narrowView: '-8 6 400 440',
   diagramLabel: 'Grouped bar chart comparing observed and expected offspring counts for each phenotype class',
   controlsTitle: 'Your observed counts',
   explanationTitle: 'How the test works',
@@ -78,10 +80,10 @@ export function explore(values, mode = '3:1') {
 
 const niceMax = v => { const m = Math.max(1, v) * 1.18; const mag = 10 ** Math.floor(Math.log10(m)); const step = mag / 2; return Math.ceil(m / step) * step; };
 
-export function diagram(model) {
+export function diagram(model, narrow = false) {
   const k = model.observed.length;
   const top = niceMax(Math.max(...model.observed, ...model.expected));
-  const box = { left: 84, top: 56, width: 596, height: 344 };
+  const box = narrow ? { left: 62, top: 86, width: 318, height: 280 } : { left: 84, top: 56, width: 596, height: 344 };
   const c = chart({ box, x: [0, k], y: [0, top], xTicks: k, yTicks: 5, xFormat: () => '', yFormat: v => fmt(v, 0), yLabel: 'Offspring count' });
   let out = c.grid;
   const groupWidth = box.width / k, barWidth = Math.min(64, groupWidth * 0.3), gap = 8;
@@ -90,17 +92,17 @@ export function diagram(model) {
     const e = model.expected[i], center = box.left + groupWidth * (i + 0.5);
     const ox = center - barWidth - gap / 2, ex = center + gap / 2;
     const oh = base - c.py(o), eh = base - c.py(e);
-    out += rect(ox, base - oh, barWidth, oh, { fill: palette.leaf, stroke: palette.leafDark, width: 1.5, rx: 4 });
-    out += rect(ex, base - eh, barWidth, eh, { fill: palette.coral, stroke: palette.coralDark, width: 1.5, rx: 4, opacity: 0.9 });
-    out += text(ox + barWidth / 2, Math.min(base - oh, base) - 8, fmt(o, 0), { size: 12, weight: 700, color: palette.leafDark });
-    out += text(ex + barWidth / 2, Math.min(base - eh, base) - 8, fmt(e, 1), { size: 12, weight: 700, color: palette.coralDark });
-    out += text(center, base + 22, model.labels[i], { size: 13, weight: 600, color: palette.ink });
+    out += rect(ox, base - oh, barWidth, oh, { fill: palette.violet, stroke: palette.violetDark, width: 1.5 });
+    out += rect(ex, base - eh, barWidth, eh, { fill: palette.violetPale, stroke: palette.violet, width: 1.5 });
+    out += text(ox + barWidth / 2, Math.min(base - oh, base) - 8, fmt(o, 0), { size: 12, weight: 700, color: palette.violetDark });
+    out += text(ex + barWidth / 2, Math.min(base - eh, base) - 8, fmt(e, 1), { size: 12, weight: 700, color: palette.violet });
+    out += text(center, base + (narrow && k > 2 && i % 2 ? 42 : 22), model.labels[i], { size: 13, weight: 600, color: palette.ink });
   });
-  out += rect(box.left, 18, 132, 24, { fill: palette.white, stroke: palette.line, width: 1, rx: 6 }) + rect(box.left + 10, 25, 10, 10, { fill: palette.leaf, stroke: palette.leafDark, width: 1, rx: 2 }) + text(box.left + 26, 34, 'Observed', { size: 12, anchor: 'start', color: palette.ink });
-  out += rect(box.left + 76, 25, 10, 10, { fill: palette.coral, stroke: palette.coralDark, width: 1, rx: 2 }) + text(box.left + 92, 34, 'Expected', { size: 12, anchor: 'start', color: palette.ink });
-  const verdict = model.reject ? `χ² = ${fmt(model.chi2, 3)} > ${fmt(model.critical, 3)} · reject ${model.ratioLabel}` : `χ² = ${fmt(model.chi2, 3)} ≤ ${fmt(model.critical, 3)} · fits ${model.ratioLabel}`;
-  out += rect(box.left + box.width - 288, 18, 288, 24, { fill: model.reject ? '#fdeee6' : palette.mint, stroke: model.reject ? palette.coral : palette.leaf, width: 1, rx: 6 }) + text(box.left + box.width - 144, 34, verdict, { size: 12, weight: 600, color: model.reject ? palette.coralDark : palette.leafDark });
+  out += rect(box.left, 24, 12, 12, { fill: palette.violet, stroke: palette.violetDark, width: 1 }) + text(box.left + 19, 35, 'Observed', { size: 12, anchor: 'start', color: palette.ink });
+  out += rect(box.left + 92, 24, 12, 12, { fill: palette.violetPale, stroke: palette.violet, width: 1 }) + text(box.left + 111, 35, 'Expected', { size: 12, anchor: 'start', color: palette.ink });
+  const verdict = model.reject ? `χ² = ${fmt(model.chi2, 3)} > ${fmt(model.critical, 3)}, reject ${model.ratioLabel}` : `χ² = ${fmt(model.chi2, 3)} ≤ ${fmt(model.critical, 3)}, fits ${model.ratioLabel}`;
+  out += rect(box.left + box.width - 288, narrow ? 48 : 18, 288, 24, { fill: model.reject ? palette.redWash : palette.violetWash, stroke: model.reject ? palette.red : palette.violet, width: 1, rx: 2 }) + text(box.left + box.width - 144, narrow ? 65 : 35, verdict, { size: 12, weight: 600, color: model.reject ? palette.redDark : palette.violetDark });
   out += line(box.left, base, box.left + box.width, base, { color: palette.muted, width: 1.5 });
-  out += text(box.left + box.width / 2, box.top + box.height + 68, `df = ${model.df} · α = 0.05`, { size: 12 });
+  out += text(box.left + box.width / 2, box.top + box.height + 68, `df = ${model.df}, α = 0.05`, { size: 12 });
   return out;
 }

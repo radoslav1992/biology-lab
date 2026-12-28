@@ -47,7 +47,9 @@ export const definition = {
   formula: 'N = N₀(1 + r)^t   ·   t = ln(N / N₀) ÷ ln(1 + r)',
   note: 'Enter the rate as a percentage per time period: 12 for 12% per year, −3 for a 3% decline. “Grows by 12% per year” means compound growth, N₀(1 + 0.12)^t; if your problem gives a continuous rate r and uses e, read the continuous answer shown alongside. Any time unit works as long as the rate and the time use the same one.',
   lesson: 'population-growth',
-  caption: 'Solid curve: growth compounded once a year · dashed curve: the same number as a continuous rate',
+  caption: 'Solid curve: growth compounded once a year. Dashed curve: the same number as a continuous rate',
+  view: '4 10 700 468',
+  narrowView: '-8 6 400 400',
   diagramLabel: 'Line chart of population size against time for the word problem, marking the starting population, the target or result, and the answer',
   controlsTitle: 'Your word problem',
   explanationTitle: 'Solve it step by step',
@@ -146,38 +148,38 @@ export function explore(values, mode = 'time') {
   };
 }
 
-export function diagram(m) {
+export function diagram(m, narrow = false) {
   const fn = m.mode === 'doublings' ? x => m.n0 * 2 ** (x / m.td) : x => m.n0 * (1 + m.p) ** x;
   const ghost = m.mode === 'doublings' ? null : x => m.n0 * Math.exp(m.p * x);
   const marks = m.mode === 'doubling' ? [1, 2, 3].map(k => [k * m.td, m.n0 * 2 ** k]) : [[m.t, m.target]];
   const top = niceMax(Math.max(m.n0, fn(m.xMax), ...marks.map(([, y]) => y)));
-  const box = { left: 92, top: 40, width: 590, height: 382 };
+  const box = narrow ? { left: 62, top: 30, width: 318, height: 316 } : { left: 92, top: 40, width: 590, height: 382 };
   const xTicks = niceTicks(m.xMax), digits = Math.max(0, Math.ceil(-Math.log10(m.xMax / xTicks)) + 1);
   const c = chart({ box, x: [0, m.xMax], y: [0, top], xTicks, yTicks: 5, xLabel: 'Time (years)', yLabel: 'Population N', xFormat: v => fmt(v, digits), yFormat: compact });
   let out = c.grid;
   if (ghost) {
     const pts = [];
     for (let i = 0; i <= 200; i++) { const x = m.xMax * i / 200, y = ghost(x); if (!Number.isFinite(y) || y > top) break; pts.push([c.px(x), c.py(y)]); }
-    if (pts.length > 1) out += polyline(pts, { stroke: palette.leafLight, width: 2, dash: '6 5' });
+    if (pts.length > 1) out += polyline(pts, { stroke: palette.violetPale, width: 2, dash: '6 5' });
   }
   if (m.mode === 'doubling') {
     marks.forEach(([x, y], i) => {
-      out += line(box.left, c.py(y), c.px(x), c.py(y), { color: palette.muted, width: 1, dash: '4 5' }) + line(c.px(x), c.py(y), c.px(x), box.top + box.height, { color: palette.leafLight, width: 1, dash: '3 4' });
+      out += line(box.left, c.py(y), c.px(x), c.py(y), { color: palette.muted, width: 1, dash: '4 5' }) + line(c.px(x), c.py(y), c.px(x), box.top + box.height, { color: palette.violetPale, width: 1, dash: '3 4' });
       out += text(box.left + 8, c.py(y) - 7, `×${2 ** (i + 1)} = ${compact(y)}`, { size: 12, anchor: 'start', color: palette.ink, weight: 600 });
     });
   } else if (m.mode === 'doublings') {
     const whole = Math.floor(m.xMax / m.td + 1e-9), every = Math.max(1, Math.ceil(whole / 24));
-    for (let k = 1; k <= whole; k += every) out += circle(c.px(k * m.td), c.py(fn(k * m.td)), 4.5, { fill: palette.white, stroke: palette.leafDark, width: 2 });
+    for (let k = 1; k <= whole; k += every) out += circle(c.px(k * m.td), c.py(fn(k * m.td)), 4.5, { fill: palette.white, stroke: palette.violetDark, width: 2 });
   } else if (m.mode === 'time') {
-    out += line(box.left, c.py(m.target), box.left + box.width, c.py(m.target), { color: palette.coral, width: 1.5, dash: '7 6' }) + text(box.left + 8, c.py(m.target) - 8, `Target N = ${compact(m.target)}`, { size: 12, anchor: 'start', weight: 600, color: palette.coralDark });
-    out += line(c.px(m.t), c.py(m.target), c.px(m.t), box.top + box.height, { color: palette.coral, width: 1, dash: '3 4' });
+    out += line(box.left, c.py(m.target), box.left + box.width, c.py(m.target), { color: palette.red, width: 1.5, dash: '7 6' }) + text(box.left + 8, c.py(m.target) - 8, `Target N = ${compact(m.target)}`, { size: 12, anchor: 'start', weight: 600, color: palette.redDark });
+    out += line(c.px(m.t), c.py(m.target), c.px(m.t), box.top + box.height, { color: palette.red, width: 1, dash: '3 4' });
   }
-  out += polyline(curve(fn, [0, m.xMax], c.px, c.py, 240), { stroke: palette.leaf, width: 3 });
-  out += circle(c.px(0), c.py(m.n0), 5, { fill: palette.white, stroke: palette.leafDark, width: 2 }) + text(c.px(0) + 10, c.py(m.n0) + (c.py(m.n0) > box.top + box.height - 30 ? -12 : 18), `N₀ = ${compact(m.n0)}`, { size: 12, anchor: 'start', color: palette.leafDark, weight: 600 });
+  out += polyline(curve(fn, [0, m.xMax], c.px, c.py, 240), { stroke: palette.violet, width: 3 });
+  out += circle(c.px(0), c.py(m.n0), 5, { fill: palette.white, stroke: palette.violetDark, width: 2 }) + text(c.px(0) + 10, c.py(m.n0) + (c.py(m.n0) > box.top + box.height - 30 ? -12 : 18), `N₀ = ${compact(m.n0)}`, { size: 12, anchor: 'start', color: palette.violetDark, weight: 600 });
   for (const [x, y] of marks) {
     const X = c.px(x), Y = c.py(y), right = X > box.left + box.width * 0.6;
-    out += circle(X, Y, 6, { fill: palette.coral, stroke: palette.white, width: 2 });
-    if (m.mode !== 'doubling') out += text(X + (right ? -10 : 10), Y < box.top + 30 ? Y + 22 : Y - 12, m.mode === 'time' ? `t = ${fmt(x, 2)} years` : `N = ${compact(y)}`, { size: 13, anchor: right ? 'end' : 'start', weight: 700, color: palette.coralDark });
+    out += circle(X, Y, 6, { fill: palette.red, stroke: palette.white, width: 2 });
+    if (m.mode !== 'doubling') out += text(X + (right ? -10 : 10), Y < box.top + 30 ? Y + 22 : Y - 12, m.mode === 'time' ? `t = ${fmt(x, 2)} years` : `N = ${compact(y)}`, { size: 13, anchor: right ? 'end' : 'start', weight: 700, color: palette.redDark });
   }
   return out;
 }
